@@ -1,0 +1,24 @@
+name: CLI portability
+
+on:
+  push:
+    branches: ['tmp/zed-cli-batch2']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cli-portability-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portability:
+    uses: zed-pkg/.github/.github/workflows/reusable-cli-portability.yml@ec9a8c3312f356278560bfd89608a9969e1db2ad
+    with:
+      language: rust
+      working-directory: .
+      # Keep this exact version synchronized with rust-toolchain.toml. Passing
+      # `stable` here would bypass the repository pin inside this reusable job.
+      rust-toolchain: '1.98.1'
+      cargo-locked: true
+      run-smoke: true

@@ -1,0 +1,27 @@
+name: Unified native installs
+on:
+  push:
+    branches: ['tmp/zed-cli-batch2']
+
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - run: cargo build --locked --bin zed --bin zed-cargo-vendor --bin zed-npm-ci
+      - run: bash scripts/check-npm-workspaces.sh
+      - run: bash scripts/check-native-add.sh
+      - run: bash scripts/check-native-install.sh
+      - run: python3 scripts/check-npm-graph.py target/debug/zed-npm-ci
+      - run: ZED_TEST_CLI="$PWD/target/debug/zed" bash scripts/check-zed-go-mvs.sh --build
+      - run: python3 scripts/check-cargo-vendor.py target/debug/zed-cargo-vendor
+      - run: cargo test --locked --lib

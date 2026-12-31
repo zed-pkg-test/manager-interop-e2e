@@ -1,0 +1,110 @@
+name: nix-export-bundle
+
+on:
+  push:
+    branches: ['tmp/zed-cli-batch2']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nix-export-bundle-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bundle:
+    name: Deterministic bundle on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - name: Check out exact export-bundle candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Verify exact export-bundle candidate
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+
+      - name: Resolve repository-declared Rust toolchain
+        id: rust-toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import re
+          import tomllib
+
+          with open('rust-toolchain.toml', 'rb') as source:
+              channel = tomllib.load(source)['toolchain']['channel']
+          if not isinstance(channel, str) or re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', channel) is None:
+              raise SystemExit(f'Rust toolchain must be an immutable version, got {channel!r}')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write(f'channel={channel}\n')
+          PY
+
+      - name: Install repository-declared Rust toolchain
+        uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30
+        with:
+          toolchain: ${{ steps.rust-toolchain.outputs.channel }}
+          components: rustfmt,clippy
+
+      - uses: cachix/install-nix-action@630ae543ea3a38a9a4166f03376c02c50f408342
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            accept-flake-config = false
+
+      - name: Verify admitted package graph authorities
+        shell: bash
+        run: bash scripts/validate-zed-package-graph.sh
+
+      - name: Check formatting and warnings
+        run: |
+          cargo fmt --all --check
+          cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Run pure renderer tests
+        run: |
+          cargo test --locked nix_export_bundle:: -- --test-threads=1
+          cargo test --locked --test nix_export_bundle -- --test-threads=1
+
+      - name: Certify generated flake with offline evaluation and build
+        run: >-
+          cargo test --locked --test nix_export_bundle --
+          --ignored --exact nix::generated_flake_checks_and_builds_offline_after_archive
+          --nocapture --test-threads=1
+
+      - name: Prove workflow and generated-code boundary are read-only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          workflow = Path('.github/workflows/nix-export-bundle.yml').read_text()
+          module = '\n'.join(
+              path.read_text()
+              for path in sorted(Path('src/nix_export_bundle').glob('*.rs'))
+          )
+          assert 'permissions:\n  contents: read' in workflow
+          assert 'persist-credentials: false' in workflow
+          for forbidden in (
+              'contents' + ': write',
+              'pull_request' + '_target:',
+              'git' + ' push',
+              'Command' + '::new("nix")',
+              'std::fs' + '::write',
+              'reqwest' + '::',
+              'ZED_PKG' + '_TOKEN',
+          ):
+              assert forbidden not in workflow + '\n' + module, forbidden
+          PY
