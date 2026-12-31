@@ -1,0 +1,132 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "zed-cli"
+version = "0.3.1"
+edition = "2024"
+description = "zed: the universal package manager backed by the VCS hosts you already use"
+license = "MIT"
+repository = "https://github.com/zed-pkg/zed-cli"
+
+[[bin]]
+name = "zed"
+path = "src/main.rs"
+
+[[bin]]
+name = "zed-gitops"
+path = "src/bin/zed-gitops.rs"
+
+[[bin]]
+name = "zed-binary"
+path = "src/bin/zed-binary.rs"
+
+[[bin]]
+name = "zed-git-install"
+path = "src/bin/zed-git-install.rs"
+
+[[bin]]
+name = "zed-release-intent"
+path = "src/bin/zed-release-intent.rs"
+
+[[bin]]
+name = "zed-hex-pm"
+path = "src/bin/zed-hex.rs"
+
+[target.'cfg(not(unix))'.dependencies]
+# Replaces the running program; the shared updater uses it too.
+self-replace = "1"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["fs", "process"] }
+
+[lib]
+name = "zed_cli"
+path = "src/lib.rs"
+
+[dependencies]
+# One exact contract, behavior, and transport stack is shared with every Rust
+# SDK consumer. zed-cli keeps only CLI-only publication/binary/fallback edges.
+zed-interfaces = { git = "https://github.com/zed-pkg/zed-interfaces.git", rev = "87f49636b779998f14d311f47e58dd954f48a661" }
+zed-lib = { git = "https://github.com/zed-pkg/zed-lib-core.git", rev = "bafaa069cb6a89716948a7588575ca0e2f7080ab" }
+# Unified graph admission: the merged client, direct interfaces crate,
+# and direct behavior crate all resolve through one immutable Rust type authority.
+zed-client = { git = "https://github.com/zed-pkg/zed-clients.git", rev = "91cc56401b3a53c5a5cb574c4464abb6cdd25d3e" }
+# Includes the Windows ERROR_LOCK_VIOLATION contention normalization certified by DEN-3167.
+zed-lock = { git = "https://github.com/zed-pkg/zed-lock.git", rev = "1db0da00d30fcf2e0762f50eedb1f88458020b52" }
+anyhow = "1"
+base64 = "0.22"
+clap = { version = "4.5", features = ["derive", "env"] }
+clap_complete = "4.5"
+dirs = "5"
+# Publisher metadata signing. Pinned to the audited 2.x line; `rand_core` is
+# the RNG trait ed25519-dalek itself depends on, taken directly so key
+# generation does not pull a second RNG stack in behind it.
+ed25519-dalek = { version = "2.1", default-features = false, features = ["std", "fast", "zeroize", "rand_core"] }
+rand_core = { version = "0.6", features = ["getrandom"] }
+flate2 = "1"
+globset = "0.4"
+hex = "0.4"
+# Self-update must use the current hardened shared updater: SHA-256 is required
+# by default, --no-verify is disabled unless a product opts in explicitly, and
+# archive extraction is bounded and rejects unsafe entries.
+ores-clis-core = { git = "https://github.com/ORESoftware/ores-clis-core.git", rev = "160f0161a58f63db0df72b0c0ab328cc27a301c7" }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "multipart", "rustls-tls"] }
+rpassword = "7"
+# The index behind `zed where`. SQLite is compiled in, so zed needs no library
+# on the computer it runs on.
+rusqlite = { version = "0.40", default-features = false, features = ["bundled"] }
+semver = { version = "1", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tar = "0.4"
+tempfile = "3"
+toml = "1"
+uuid = { version = "1", features = ["serde", "v4"] }
+walkdir = "2"
+fs2 = "0.4.3"
+flags2env = { git = "https://github.com/flags-2-env/flags-2-env.git", rev = "2946224fb3a1bd84c0e39146b24f5f1ca8d69862" }
+zip = { version = "8.6.0", default-features = false, features = ["deflate"] }
+ignore = "0.4"
+
+# --- functional programming conformance -------------------------------------
+# Safety, correctness, and visibility lints remain active in normal builds.
+# Retained compatibility/future-facing code may be unused in a given build,
+# so those narrow categories are quiet by default and can be promoted back to
+# hard errors with `cargo strict-unused`.
+# The functional-programming backlog is tracked per rule by the fp-conformance
+# ratchet (see FP-GUIDELINES.md), so those clippy lints are also quiet here and
+# can be listed in full with `cargo strict-fp`.
+
+[lints.rust]
+unsafe_code = "warn"
+unused_must_use = "deny"
+unreachable_pub = "warn"
+dead_code = "allow"
+unused_imports = "allow"
+unused_variables = "allow"
+unused_mut = "allow"
+unused_assignments = "allow"
+
+[lints.clippy]
+# typed errors: panicking is not error handling
+unwrap_used = "allow"
+expect_used = "allow"
+panic = "allow"
+todo = "warn"
+unimplemented = "warn"
+indexing_slicing = "allow"
+# illegal states excluded by types
+wildcard_enum_match_arm = "allow"
+match_wildcard_for_single_variants = "allow"
+# immutable values and pure transformations
+mut_mut = "warn"
+needless_pass_by_ref_mut = "warn"
+# composition
+too_many_lines = "allow"
+cognitive_complexity = "allow"
+module_name_repetitions = "allow"
+# explicit inputs and outputs
+must_use_candidate = "allow"
+return_self_not_must_use = "allow"

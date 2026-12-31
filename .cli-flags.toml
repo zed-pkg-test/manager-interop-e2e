@@ -1,0 +1,1193 @@
+# flags-2-env contract for zed. clap remains the typed command parser; this
+# file is the portable flag/env and nested-command description shared with
+# github.com/flags-2-env/flags-2-env.
+
+[env]
+dotenv = false
+files = []
+ignore = ["ZED_PKG_TOKEN", "ZED_PKG_AUTH_PASSWORD"]
+
+[parse]
+command_env = "ZED_PKG_COMMAND"
+unknown_options_env = "ZED_PKG_UNKNOWN_OPTIONS"
+errors_env = "ZED_PKG_PARSE_ERRORS"
+allow_unknown = false
+
+[help]
+url = "https://github.com/zed-pkg/zed-cli"
+
+[flags.registry]
+env = "ZED_PKG_REGISTRY"
+aliases = ["registry"]
+type = "string"
+default = "https://registry.zpkg.net"
+help = "Registry base URL."
+
+[flags.home]
+env = "ZED_PKG_HOME"
+aliases = ["home"]
+type = "string"
+help = "Zed home directory; defaults to ~/.zpkg, retaining legacy ~/.zed-pkg only when it is the sole existing store."
+
+[flags.auth_url]
+env = "ZED_PKG_AUTH_URL"
+aliases = ["auth-url"]
+type = "string"
+help = "shared-auth base URL."
+
+[flags.supabase_url]
+env = "ZED_PKG_SUPABASE_URL"
+aliases = ["supabase-url"]
+type = "string"
+help = "Supabase project URL."
+
+[flags.supabase_key]
+env = "ZED_PKG_SUPABASE_KEY"
+aliases = ["supabase-key"]
+type = "string"
+help = "Supabase publishable/anon key."
+
+[flags.org]
+env = "ZED_PKG_ORG"
+aliases = ["org"]
+type = "string"
+help = "Organization slug."
+
+[flags.name]
+env = "ZED_PKG_NAME"
+aliases = ["name"]
+type = "string"
+help = "Package or display name, depending on command."
+
+[flags.interactive]
+env = "ZED_PKG_INTERACTIVE"
+aliases = ["interactive"]
+type = "bool"
+default = "false"
+help = "Confirm each mutating lifecycle step in a real terminal."
+
+[flags.no_mirrors]
+env = "ZED_PKG_NO_MIRRORS"
+aliases = ["no-mirrors"]
+type = "bool"
+default = "false"
+help = "Fetch only from the configured registry and disable mirror fallback."
+
+[flags.trust_mirror_metadata]
+env = "ZED_PKG_TRUST_MIRROR_METADATA"
+aliases = ["trust-mirror-metadata"]
+type = "bool"
+default = "false"
+help = "Allow signed mirror metadata to answer resolution requests."
+
+[flags.local_path_map]
+env = "ZED_PKG_LOCAL_REGISTRY_PATH_MAP"
+aliases = ["local-path-map"]
+type = "string"
+help = "host=container path rewrites for local registry entries, comma separated."
+
+[flags.local_link_policy]
+env = "ZED_PKG_LOCAL_LINK_POLICY"
+aliases = ["local-link-policy"]
+type = "string"
+help = "How a local checkout reaches zed_modules/: auto, symlink, or copy."
+
+[flags.local_ephemeral]
+env = "ZED_PKG_LOCAL_REGISTRY_EPHEMERAL"
+aliases = ["local-ephemeral"]
+type = "bool"
+default = "false"
+help = "Copy every local checkout because its media will not outlive this process."
+
+[flags.frozen]
+env = "ZED_PKG_FROZEN"
+aliases = ["frozen"]
+type = "bool"
+default = "false"
+help = "Install exactly what the lockfile pins."
+
+[flags.install_mode]
+env = "ZED_PKG_INSTALL_MODE"
+aliases = ["install-mode"]
+type = "string"
+default = "symlink"
+help = "Install using symlinks or copies."
+
+[flags.cli]
+env = "ZED_PKG_CLI"
+aliases = ["cli"]
+type = "string"
+help = "Install a project-owned CLI runtime; repeat the option for multiple tools."
+
+[flags.cli_target]
+env = "ZED_PKG_CLI_TARGET"
+aliases = ["cli-target"]
+type = "string"
+help = "Exact target triple for project-owned CLI runtimes."
+
+[flags.cli_install_mode]
+env = "ZED_PKG_CLI_INSTALL_MODE"
+aliases = ["cli-install-mode"]
+type = "string"
+default = "copy"
+help = "Materialize CLI runtimes as self-contained project copies."
+
+[flags.adapter]
+env = "ZED_PKG_ADAPTER"
+aliases = ["adapter"]
+type = "string"
+default = "auto"
+help = "Ecosystem adapter."
+
+[flags.allow_build]
+env = "ZED_PKG_ALLOW_BUILD"
+aliases = ["allow-build"]
+type = "bool"
+default = "false"
+help = "Allow dependency build hooks."
+
+[flags.allow_native_deps]
+env = "ZED_PKG_ALLOW_NATIVE_DEPS"
+aliases = ["allow-native-deps"]
+type = "bool"
+default = "false"
+help = "Allow zed to install host-native prerequisites declared by packages."
+
+[flags.allow_install_hooks]
+env = "ZED_PKG_ALLOW_INSTALL_HOOKS"
+aliases = ["allow-install-hooks"]
+type = "bool"
+default = "false"
+help = "Allow package-authored pre-install and post-install hooks."
+
+[flags.native_manager]
+env = "ZED_PKG_NATIVE_MANAGER"
+aliases = ["native-manager"]
+type = "string"
+help = "Pin the graph-wide native package manager."
+
+[flags.target]
+env = "ZED_PKG_TARGET"
+aliases = ["target"]
+type = "string"
+help = "Polyglot package target."
+
+# flags2env treats aliases as public option spellings, so the canonical CLI
+# spelling is listed explicitly. The old environment key and aliases remain
+# during the compatibility window so existing scripts keep working while
+# receiving a deprecation warning at runtime.
+[flags.do_not_write_new_manifest]
+env = "ZED_PKG_ALLOW_NO_MANIFEST"
+aliases = ["do-not-write-new-manifest", "allow-no-manifest", "skip-manifest"]
+type = "bool"
+default = "false"
+help = "Do not create a new .zpkg.toml when installing into a project without one."
+
+[flags.git_submodules]
+env = "ZED_PKG_GIT_SUBMODULES"
+aliases = ["git-submodules"]
+type = "bool"
+default = "false"
+help = "Enable global Git submodule compatibility for install and overtake; accepts explicit true/false."
+
+[flags.r2_public_base]
+env = "ZED_PKG_R2_PUBLIC_BASE"
+aliases = ["r2-public-base"]
+type = "string"
+help = "Public HTTPS origin for guessable R2/CDN objects (default https://cdn.zpkg.net, Cloudflare-proxied R2)."
+
+[flags.r2_public_key]
+env = "ZED_PKG_R2_PUBLIC_KEY"
+aliases = ["r2-public-key"]
+type = "string"
+help = "Public R2 origin as a hostname, https URL, or Cloudflare pub-<id> subdomain."
+
+[flags.source_fallback]
+env = "ZED_PKG_SOURCE_FALLBACK"
+aliases = ["source-fallback"]
+type = "bool"
+default = "true"
+help = "Retry public R2 and GitHub when an HTTP registry is unreachable. Loopback and file:// registries stay hermetic."
+
+[flags.allow_unverified_github]
+env = "ZED_PKG_ALLOW_UNVERIFIED_GITHUB"
+aliases = ["allow-unverified-github"]
+type = "bool"
+default = "false"
+help = "While the registry is down, also accept unlocked packages with the version and hash GitHub reports."
+
+[flags.allow_project_code]
+env = "ZED_PKG_ALLOW_PROJECT_CODE"
+aliases = ["allow-project-code"]
+type = "bool"
+help = "Run the project's own hooks and conformance checker without asking; false never runs them."
+
+[flags.allow_ecosystem_mismatch]
+env = "ZED_PKG_ALLOW_ECOSYSTEM_MISMATCH"
+aliases = ["allow-ecosystem-mismatch"]
+type = "bool"
+default = "false"
+help = "Install packages whose ecosystem this project does not have."
+
+[flags.force]
+env = "ZED_PKG_FORCE"
+aliases = ["force"]
+type = "bool"
+default = "false"
+help = "Force the command's operation."
+
+[flags.older_than]
+env = "ZED_PKG_GC_OLDER_THAN"
+aliases = ["older-than"]
+type = "string"
+default = "90d"
+help = "Garbage collection age cutoff."
+
+[flags.dry_run]
+env = "ZED_PKG_DRY_RUN"
+aliases = ["dry-run"]
+type = "bool"
+default = "false"
+help = "Report changes without applying them."
+
+[flags.out]
+env = "ZED_PKG_PACK_OUT"
+aliases = ["out"]
+type = "string"
+help = "Packed artifact output path."
+
+[flags.allow_dirty]
+env = "ZED_PKG_ALLOW_DIRTY"
+aliases = ["allow-dirty"]
+type = "bool"
+default = "false"
+help = "Allow publishing from a dirty worktree."
+
+[flags.skip_vcs_checks]
+env = "ZED_PKG_SKIP_VCS_CHECKS"
+aliases = ["skip-vcs-checks"]
+type = "bool"
+default = "false"
+help = "Skip publish provenance checks."
+
+[flags.undo]
+env = "ZED_PKG_YANK_UNDO"
+aliases = ["undo"]
+type = "bool"
+default = "false"
+help = "Undo a yank."
+
+[flags.r2g_registry_mode]
+env = "ZED_PKG_R2G_REGISTRY_MODE"
+aliases = ["registry-mode"]
+type = "string"
+default = "isolated"
+help = "r2g registry boundary: isolated or server."
+
+[flags.docker]
+env = "ZED_PKG_R2G_DOCKER"
+aliases = ["docker"]
+type = "bool"
+default = "false"
+help = "Run r2g in a container."
+
+[flags.image]
+env = "ZED_PKG_R2G_IMAGE"
+aliases = ["image"]
+type = "string"
+default = "debian:stable-slim"
+help = "r2g container image."
+
+[flags.runtime]
+env = "ZED_PKG_R2G_RUNTIME"
+aliases = ["runtime"]
+type = "string"
+help = "r2g container runtime."
+
+[flags.r2g_root]
+env = "ZED_PKG_R2G_ROOT"
+aliases = ["r2g-root"]
+type = "string"
+help = "r2g workspace root."
+
+[flags.clean]
+env = "ZED_PKG_R2G_CLEAN"
+aliases = ["clean"]
+type = "bool"
+default = "false"
+help = "Clean a successful r2g workspace."
+
+[flags.check]
+env = "ZED_PKG_UPDATE_CHECK"
+aliases = ["check"]
+type = "bool"
+default = "false"
+help = "Check for an update without installing it."
+
+[flags.skip_checksum]
+env = "ZED_PKG_UPDATE_SKIP_CHECKSUM"
+aliases = ["skip-checksum"]
+type = "bool"
+default = "false"
+help = "Skip release checksum verification."
+
+[flags.limit]
+env = "ZED_PKG_AUDIT_LIMIT"
+aliases = ["limit"]
+type = "integer"
+help = "Maximum audit entries."
+
+[flags.email]
+env = "ZED_PKG_AUTH_EMAIL"
+aliases = ["email"]
+type = "string"
+help = "Account email."
+
+[flags.provider]
+env = "ZED_PKG_AUTH_PROVIDER"
+aliases = ["provider"]
+type = "string"
+default = "auto"
+help = "Authentication provider: auto, shared-auth, or supabase."
+
+[flags.display_name]
+env = "ZED_PKG_AUTH_DISPLAY_NAME"
+aliases = ["display-name"]
+type = "string"
+help = "Account display name."
+
+[flags.password_stdin]
+env = "ZED_PKG_AUTH_PASSWORD_STDIN"
+aliases = ["password-stdin"]
+type = "bool"
+default = "false"
+help = "Read one password line from stdin."
+
+[flags.env_config]
+env = "ZED_PKG_ENV_CONFIG"
+aliases = ["config"]
+type = "string"
+help = "Project-local environment-manager config path."
+
+[flags.env_lock]
+env = "ZED_PKG_ENV_LOCK"
+aliases = ["lock"]
+type = "string"
+help = "Project-local environment-manager lockfile path."
+
+[flags.env_json]
+env = "ZED_PKG_ENV_JSON"
+aliases = ["json"]
+type = "bool"
+default = "false"
+help = "Emit environment interoperability output as JSON."
+
+[commands.init]
+help = "Create a package manifest."
+
+[commands.validate]
+help = "Validate .zpkg.toml and .zpkg.lock offline without mutation."
+
+[commands.validate.flags.manifest]
+env = "ZED_PKG_VALIDATE_MANIFEST"
+aliases = ["manifest"]
+type = "string"
+default = ".zpkg.toml"
+help = "Package manifest path."
+
+[commands.validate.flags.lock]
+env = "ZED_PKG_VALIDATE_LOCK"
+aliases = ["lock"]
+type = "string"
+default = ".zpkg.lock"
+help = "Package lockfile path."
+
+[commands.validate.flags.require_lock]
+env = "ZED_PKG_VALIDATE_REQUIRE_LOCK"
+aliases = ["require-lock"]
+type = "bool"
+default = "false"
+help = "Fail when the lockfile is absent."
+
+[commands.validate.flags.json]
+env = "ZED_PKG_VALIDATE_JSON"
+aliases = ["json"]
+type = "bool"
+default = "false"
+help = "Emit deterministic machine-readable JSON."
+
+[commands.add]
+help = "Add a dependency."
+
+[commands.remove]
+help = "Remove a dependency."
+
+[commands.install]
+aliases = ["i"]
+help = "Install dependencies."
+
+[commands.install.flags.ecosystem]
+env = "ZED_PKG_INSTALL_ECOSYSTEM"
+aliases = ["ecosystem"]
+type = "string"
+help = "Use a locked npm, rust or go manifest, or select auto."
+
+[commands.install.flags.install_bin]
+env = "ZED_PKG_INSTALL_BIN"
+aliases = ["install-bin"]
+type = "string"
+help = "Build one trusted Rust or Go executable."
+
+[commands.install.flags.go_offline]
+env = "ZED_PKG_GO_OFFLINE"
+aliases = ["go-offline"]
+type = "bool"
+default = "false"
+help = "Use only verified cached Go archives."
+
+[commands.install.flags.npm]
+env = "ZED_PKG_NPM"
+aliases = ["npm"]
+type = "bool"
+default = "false"
+help = "Restore supported npm v3 locked packages without running scripts."
+
+[commands.install.flags.local_registry]
+env = "ZED_PKG_LOCAL_REGISTRY"
+aliases = ["local-registry"]
+type = "string"
+default = "auto"
+help = "Authority of `zed local` registrations over resolution: off, auto, prefer, or only."
+
+[commands.overtake]
+help = "Adopt Git submodule packages into .zpkg.toml and .zpkg.lock."
+
+[commands.ci]
+help = "Install exactly what .zpkg.lock pins, for automated builds and containers."
+
+[commands.uninstall]
+aliases = ["un"]
+help = "Remove materialized dependencies while retaining the lockfile."
+
+[commands.local]
+help = "Register local project directories so installs resolve them from this filesystem."
+
+[commands.local.commands.register]
+help = "Register or refresh a project directory containing .zpkg.toml."
+
+[commands.local.commands.register.flags.local_register_priority]
+env = "ZED_PKG_LOCAL_REGISTER_PRIORITY"
+aliases = ["priority"]
+type = "integer"
+help = "Tie-breaking priority between checkouts of one package; higher wins."
+
+[commands.local.commands.register.flags.local_register_disabled]
+env = "ZED_PKG_LOCAL_REGISTER_DISABLED"
+aliases = ["disabled"]
+type = "bool"
+default = "false"
+help = "Record the registration without making it selectable."
+
+[commands.local.commands.register.flags.local_register_link]
+env = "ZED_PKG_LOCAL_REGISTER_LINK"
+aliases = ["link"]
+type = "string"
+help = "Materialization preference for this checkout: auto, symlink, or copy."
+
+[commands.local.commands.unregister]
+help = "Forget a registration by path, org/name, or entry id."
+
+[commands.local.commands.unregister.flags.local_unregister_all]
+env = "ZED_PKG_LOCAL_UNREGISTER_ALL"
+aliases = ["all"]
+type = "bool"
+default = "false"
+help = "Allow a selector that matches several registrations."
+
+[commands.local.commands.list]
+help = "Show every registration and whether it still resolves."
+
+[commands.local.commands.list.flags.local_list_json]
+env = "ZED_PKG_LOCAL_LIST_JSON"
+aliases = ["json"]
+type = "bool"
+default = "false"
+help = "Emit deterministic machine-readable local registry output."
+
+[commands.local.commands.enable]
+help = "Make a registration selectable again."
+
+[commands.local.commands.enable.flags.local_enable_all]
+env = "ZED_PKG_LOCAL_ENABLE_ALL"
+aliases = ["all"]
+type = "bool"
+default = "false"
+help = "Allow a selector that matches several registrations."
+
+[commands.local.commands.disable]
+help = "Keep a registration but stop selecting it."
+
+[commands.local.commands.disable.flags.local_disable_all]
+env = "ZED_PKG_LOCAL_DISABLE_ALL"
+aliases = ["all"]
+type = "bool"
+default = "false"
+help = "Allow a selector that matches several registrations."
+
+[commands.local.commands.prune]
+help = "Drop registrations whose directory, manifest, or identity broke."
+
+[commands.local.commands.prune.flags.local_prune_dry_run]
+env = "ZED_PKG_LOCAL_PRUNE_DRY_RUN"
+aliases = ["dry-run"]
+type = "bool"
+default = "false"
+help = "Report what would be dropped without writing the index."
+
+[commands.local.commands.scan]
+help = "Discover and register every project beneath a directory."
+
+[commands.local.commands.scan.flags.local_scan_max_depth]
+env = "ZED_PKG_LOCAL_SCAN_MAX_DEPTH"
+aliases = ["max-depth"]
+type = "integer"
+default = "6"
+help = "How deep to descend below the scanned root."
+
+[commands.local.commands.scan.flags.local_scan_priority]
+env = "ZED_PKG_LOCAL_SCAN_PRIORITY"
+aliases = ["priority"]
+type = "integer"
+help = "Priority applied to every registration this scan creates."
+
+[commands.local.commands.scan.flags.local_scan_dry_run]
+env = "ZED_PKG_LOCAL_SCAN_DRY_RUN"
+aliases = ["dry-run"]
+type = "bool"
+default = "false"
+help = "List discovered projects without writing the index."
+
+[commands.local.commands.resolve]
+help = "Show which registered local project would satisfy a dependency."
+
+[commands.local.commands.resolve.flags.local_resolve_require]
+env = "ZED_PKG_LOCAL_RESOLVE_REQUIRE"
+aliases = ["require"]
+type = "string"
+default = "*"
+help = "Version requirement the local project must satisfy."
+
+[commands.local.commands.resolve.flags.local_resolve_json]
+env = "ZED_PKG_LOCAL_RESOLVE_JSON"
+aliases = ["json"]
+type = "bool"
+default = "false"
+help = "Emit deterministic machine-readable local registry output."
+
+[commands.local.commands.path]
+help = "Print the path of the shared local registry index."
+
+[commands.local.commands.doctor]
+help = "Explain the index location, container detection, path mapping, and every registration's volume."
+
+[commands.local.commands.doctor.flags.local_doctor_json]
+env = "ZED_PKG_LOCAL_DOCTOR_JSON"
+aliases = ["json"]
+type = "bool"
+default = "false"
+help = "Emit deterministic machine-readable local registry output."
+
+[commands.env]
+help = "Import, verify, and export project-local developer environments."
+
+[commands.env.commands.import]
+help = "Import manager-native state as a normalized EnvironmentPlan."
+
+[commands.env.commands.verify]
+help = "Verify config/lock coverage and normalized environment identity."
+
+[commands.env.commands.export]
+help = "Project a schema-v2 EnvironmentPlan into deterministic manager configuration."
+
+[commands.env.commands.export.flags.env_plan]
+env = "ZED_PKG_ENV_PLAN"
+aliases = ["plan"]
+type = "string"
+help = "Project-local schema-v2 environment plan path."
+
+[commands.env.commands.export.flags.env_output]
+env = "ZED_PKG_ENV_OUTPUT"
+aliases = ["output"]
+type = "string"
+help = "Project-local manager export path; defaults are manager-specific."
+
+[commands.env.commands.export.flags.env_receipt]
+env = "ZED_PKG_ENV_RECEIPT"
+aliases = ["receipt"]
+type = "string"
+help = "Zed-owned deterministic receipt path for Devbox or Flox export."
+
+[commands.env.commands.export.flags.env_check]
+env = "ZED_PKG_ENV_CHECK"
+aliases = ["check"]
+type = "bool"
+default = "false"
+help = "Verify the deterministic manager projection without writing."
+
+[commands.env.commands.export.flags.env_write]
+env = "ZED_PKG_ENV_WRITE"
+aliases = ["write"]
+type = "bool"
+default = "false"
+help = "Transactionally write a Zed-owned manager projection."
+
+[commands.task]
+help = "List, inspect, graph, or execute native schema-v2 project tasks."
+
+[commands.task.flags.plan]
+env = "ZED_TASK_PLAN"
+aliases = ["plan"]
+type = "string"
+help = "Project-local schema-v2 environment plan."
+
+[commands.task.flags.json]
+env = "ZED_TASK_JSON"
+aliases = ["json"]
+type = "bool"
+default = "false"
+help = "Emit stable machine-readable task output."
+
+[commands.task.commands.list]
+help = "List project tasks in deterministic name order."
+
+[commands.task.commands.list.flags.all]
+env = "ZED_TASK_ALL"
+aliases = ["all"]
+type = "bool"
+default = "false"
+help = "Include hidden tasks."
+
+[commands.task.commands.info]
+help = "Show one task's metadata and dependency classes."
+
+[commands.task.commands.graph]
+help = "Print the validated static task graph."
+
+[commands.task.commands.run]
+help = "Execute one task and its validated dependency graph."
+
+[commands.task.commands.run.flags.dry_run]
+env = "ZED_TASK_DRY_RUN"
+aliases = ["dry-run"]
+type = "bool"
+default = "false"
+help = "Plan execution without starting subprocesses or writing cache state."
+
+[commands.task.commands.run.flags.yes]
+env = "ZED_TASK_YES"
+aliases = ["yes"]
+type = "bool"
+default = "false"
+help = "Approve explicit task confirmation requirements."
+
+[commands.task.commands.run.flags.jobs]
+env = "ZED_TASK_JOBS"
+aliases = ["jobs"]
+type = "integer"
+default = "1"
+help = "Maximum concurrent task command processes."
+
+[commands.task.commands.run.flags.no_cache]
+env = "ZED_TASK_NO_CACHE"
+aliases = ["no-cache"]
+type = "bool"
+default = "false"
+help = "Disable content-verified incremental cache reads and writes."
+
+[commands.completions]
+help = "Generate Bash or Zsh completion from the typed CLI model."
+
+[commands.build]
+help = "Run dependency build hooks."
+
+[commands.exec]
+help = "Execute an installed Rust or Go command in a trusted project."
+allow_unknown = true
+
+[commands.exec.flags.exec_ecosystem]
+env = "ZED_PKG_EXEC_ECOSYSTEM"
+aliases = ["ecosystem"]
+type = "string"
+help = "Disambiguate executable names with rust or go."
+
+[commands.run]
+help = "Run a dependency executable."
+allow_unknown = true
+
+[commands.tree]
+help = "Print the installed dependency graph as a tree."
+
+[commands.tree.flags.tree_depth]
+env = "ZED_PKG_TREE_DEPTH"
+aliases = ["depth"]
+type = "integer"
+help = "Levels below the root to print; omit for the whole graph."
+
+[commands.tree.flags.tree_json]
+env = "ZED_PKG_TREE_JSON"
+aliases = ["json"]
+type = "bool"
+default = "false"
+help = "Emit deterministic machine-readable dependency tree output."
+
+[commands.why]
+help = "Explain why a package is installed."
+
+[commands.why.flags.why_json]
+env = "ZED_PKG_WHY_JSON"
+aliases = ["json"]
+type = "bool"
+default = "false"
+help = "Emit deterministic machine-readable dependency explanation output."
+
+[commands.where]
+help = "List the projects on this computer that use a package."
+
+[commands.where.flags.where_json]
+env = "ZED_PKG_WHERE_JSON"
+aliases = ["json"]
+type = "bool"
+default = "false"
+help = "Emit machine-readable output."
+
+[commands.gc]
+help = "Garbage-collect caches and stores."
+
+[commands.gc.flags.dry_run]
+env = "ZED_PKG_GC_DRY_RUN"
+aliases = ["dry-run"]
+type = "bool"
+default = "false"
+help = "Report garbage collection without deleting."
+
+[commands.find]
+help = "Search the registry."
+
+[commands.pack]
+help = "Pack an artifact."
+
+[commands.release]
+help = "Coordinate Zed and native-registry releases."
+
+[commands.release.flags.release_channel]
+env = "ZED_PKG_RELEASE_CHANNEL"
+aliases = ["channel"]
+type = "string"
+default = "stable"
+help = "Release track: stable, rc, beta, alpha, nightly, or snapshot."
+
+[commands.release.flags.release_iteration]
+env = "ZED_PKG_RELEASE_ITERATION"
+aliases = ["iteration"]
+type = "integer"
+default = "1"
+help = "Candidate number within a pre-release channel."
+
+[commands.release.commands.plan]
+help = "Print a credential-free deterministic release plan."
+
+[commands.release.commands.plan.flags.release_json]
+env = "ZED_PKG_RELEASE_JSON"
+aliases = ["json"]
+type = "bool"
+default = "false"
+help = "Emit the release plan as JSON."
+
+[commands.release.commands.preflight]
+help = "Run fixed credential-free native package preflight adapters."
+
+[commands.release.commands.plan.flags.release_html]
+env = "ZED_PKG_RELEASE_HTML"
+aliases = ["html"]
+type = "string"
+help = "Write a new self-contained HTML release report; conflicts with --json."
+
+[commands.oci]
+help = "Plan, materialize, and distribute immutable Zed packages through OCI registries."
+
+[commands.oci.commands.plan]
+help = "Build the exact credential-free OCI publication plan."
+
+[commands.oci.commands.plan.flags.oci_json]
+env = "ZED_PKG_OCI_JSON"
+aliases = ["json"]
+type = "bool"
+default = "false"
+help = "Emit the OCI publication plan as JSON."
+
+[commands.oci.commands.push]
+help = "Verify a local OCI image layout and copy it to a registry through ORAS."
+
+[commands.oci.commands.push.flags.oci_oras]
+env = "ZED_PKG_OCI_ORAS"
+aliases = ["oras"]
+type = "string"
+default = "oras"
+help = "ORAS executable path."
+
+[commands.oci.commands.push.flags.oci_username]
+env = "ZED_PKG_OCI_USERNAME"
+aliases = ["username"]
+type = "string"
+help = "OCI registry username; pair with --password-stdin."
+
+[commands.oci.commands.push.flags.oci_password_stdin]
+env = "ZED_PKG_OCI_PASSWORD_STDIN"
+aliases = ["password-stdin"]
+type = "bool"
+default = "false"
+help = "Read one OCI registry password or token from stdin."
+
+[commands.oci.commands.push.flags.oci_registry_config]
+env = "ZED_PKG_OCI_REGISTRY_CONFIG"
+aliases = ["registry-config"]
+type = "string"
+help = "Explicit Docker/ORAS registry config path."
+
+[commands.oci.commands.push.flags.oci_anonymous]
+env = "ZED_PKG_OCI_ANONYMOUS"
+aliases = ["anonymous"]
+type = "bool"
+default = "false"
+help = "Push without registry credentials."
+
+[commands.oci.commands.push.flags.oci_plain_http]
+env = "ZED_PKG_OCI_PLAIN_HTTP"
+aliases = ["plain-http"]
+type = "bool"
+default = "false"
+help = "Use plain HTTP for a loopback registry only."
+
+[commands.oci.commands.push.flags.oci_insecure_tls]
+env = "ZED_PKG_OCI_INSECURE_TLS"
+aliases = ["insecure-tls"]
+type = "bool"
+default = "false"
+help = "Disable destination TLS certificate verification."
+
+[commands.oci.commands.push.flags.oci_ca_file]
+env = "ZED_PKG_OCI_CA_FILE"
+aliases = ["ca-file"]
+type = "string"
+help = "Custom destination registry CA certificate."
+
+[commands.oci.commands.push.flags.oci_allow_tag_replacement]
+env = "ZED_PKG_OCI_ALLOW_TAG_REPLACEMENT"
+aliases = ["allow-tag-replacement"]
+type = "bool"
+default = "false"
+help = "Explicitly replace a destination tag whose digest differs."
+
+[commands.oci.commands.push.flags.oci_json]
+env = "ZED_PKG_OCI_PUSH_JSON"
+aliases = ["json"]
+type = "bool"
+default = "false"
+help = "Emit the OCI push result as JSON."
+
+[commands.release.commands.publish]
+help = "Upload every native route to its ecosystem registry over that registry's own HTTP API."
+
+[commands.release.commands.versions]
+help = "List the versions each native route's registry already serves."
+
+[commands.publish]
+help = "Publish an artifact."
+
+[commands.yank]
+help = "Yank or restore a version."
+
+[commands.r2g]
+aliases = ["test-local"]
+help = "Roundtrip-test a package."
+
+[commands.self-update]
+aliases = ["update"]
+help = "Update the zed binary."
+
+# Keep updater flags scoped to self-update: a top-level option would
+# accidentally alter security-sensitive command parsing for other commands.
+[commands.self-update.flags.check]
+env = "ZED_PKG_UPDATE_CHECK"
+type = "bool"
+default = "false"
+help = "Check for an available update without installing."
+
+[commands.self-update.flags.skip_checksum]
+env = "ZED_PKG_UPDATE_SKIP_CHECKSUM"
+type = "bool"
+default = "false"
+help = "Skip the release checksum verification only where the updater explicitly permits it."
+
+[commands.self-update.flags.non_interactive]
+env = "ZED_PKG_UPDATE_NON_INTERACTIVE"
+type = "bool"
+default = "false"
+help = "Do not prompt for interactive input."
+
+[commands.self-update.flags.yes]
+env = "ZED_PKG_UPDATE_YES"
+type = "bool"
+default = "false"
+help = "Explicitly confirm the update operation."
+
+[commands.self-update.flags.verify]
+env = "ZED_PKG_UPDATE_VERIFY"
+type = "bool"
+default = "false"
+help = "Request signature and checksum verification."
+
+[commands.self-update.flags.no_verify]
+env = "ZED_PKG_UPDATE_NO_VERIFY"
+type = "bool"
+default = "false"
+help = "Legacy updater option; must remain gated by the hardened updater, not enabled by the flags contract."
+
+[commands.self-update.flags.rollback]
+env = "ZED_PKG_UPDATE_ROLLBACK"
+type = "bool"
+default = "false"
+help = "Put back the version of zed that the last update replaced."
+
+[commands.self-update.flags.force]
+env = "ZED_PKG_UPDATE_FORCE"
+aliases = ["force"]
+type = "bool"
+default = "false"
+help = "Reinstall even when already current."
+
+[commands.login]
+aliases = ["signin"]
+help = "Sign in."
+
+[commands.logout]
+aliases = ["signout"]
+help = "Sign out."
+
+[commands.signup]
+aliases = ["register"]
+help = "Create an account."
+
+[commands.auth]
+help = "Account authentication."
+
+[commands.auth.commands.login]
+aliases = ["signin"]
+help = "Sign in."
+
+[commands.auth.commands.signup]
+aliases = ["register"]
+help = "Create an account."
+
+[commands.auth.commands.signout]
+aliases = ["logout"]
+help = "Sign out."
+
+[commands.auth.commands.status]
+help = "Show authentication status."
+
+[commands.auth.commands.refresh]
+help = "Rotate authentication tokens."
+
+[commands.auth.commands.token]
+help = "Print the current access token."
+
+[commands.auth.commands.import-token]
+help = "Save a legacy opaque registry token."
+
+[commands.org]
+help = "Organization operations."
+
+[commands.org.commands.claim]
+help = "Claim an organization."
+
+[commands.org.commands.audit]
+help = "Read an organization audit log."
+
+[commands.store]
+help = "Global store operations."
+
+[commands.store.commands.status]
+help = "Show store status."
+
+[commands.store.commands.path]
+help = "Print the store path."
+
+[commands.store.commands.prune]
+help = "Prune unreferenced store entries."
+
+[commands.cache]
+help = "Download cache operations."
+
+[commands.cache.commands.clean]
+help = "Clean the download cache."
+
+# Mirror options belong to the same nested scopes as the Clap model. Keeping
+# them at root would make flags2env accept spellings that `zed` rejects.
+[commands.mirror]
+help = "Inspect and exercise fallback mirror sources."
+
+[commands.mirror.commands.list]
+help = "Show the mirrors that would be tried, in order, for this project."
+
+[commands.mirror.commands.list.flags.json]
+env = "ZED_PKG_MIRROR_JSON"
+type = "bool"
+default = "false"
+help = "Emit deterministic machine-readable mirror output."
+
+[commands.mirror.commands.check]
+help = "Exercise configured mirror fallback sources."
+
+[commands.mirror.commands.check.flags.package]
+env = "ZED_PKG_MIRROR_PACKAGE"
+type = "string"
+help = "Limit a mirror check to one package coordinate."
+
+[commands.mirror.commands.check.flags.json]
+env = "ZED_PKG_MIRROR_JSON"
+type = "bool"
+default = "false"
+help = "Emit deterministic machine-readable mirror output."
+
+[commands.mirror.commands.bootstrap]
+help = "Recover mirror metadata from any reachable host."
+
+[commands.mirror.commands.bootstrap.flags.url]
+env = "ZED_PKG_MIRROR_BOOTSTRAP_URL"
+type = "string"
+help = "Select the base URL used to recover mirror metadata."
+
+[commands.mirror.commands.sync]
+help = "Build a file mirror of everything the project pins."
+
+[commands.mirror.commands.sync.flags.output]
+env = "ZED_PKG_MIRROR_OUTPUT"
+type = "string"
+help = "Select the directory written by mirror sync."
+
+# Publisher key selection is likewise command-scoped in Clap.
+[commands.key]
+help = "Manage publisher signing keys."
+
+[commands.key.commands.generate]
+help = "Create a publisher signing key."
+
+[commands.key.commands.generate.flags.key-id]
+env = "ZED_PKG_KEY_ID"
+type = "string"
+help = "Select a publisher signing key by its stable identifier."
+
+[commands.key.commands.list]
+help = "List publisher signing keys held for an organization."
+
+[commands.key.commands.show]
+help = "Print the public half of a publisher signing key."
+
+[commands.key.commands.show.flags.key-id]
+env = "ZED_PKG_KEY_ID"
+type = "string"
+help = "Select a publisher signing key by its stable identifier."
+
+[commands.key.commands.enroll]
+help = "Upload the organization's public key set to the registry."
+
+[commands.key.commands.enroll.flags.key-id]
+env = "ZED_PKG_KEY_ID"
+type = "string"
+help = "Select a publisher signing key by its stable identifier."
+
+# These runtime environment entries already use their table key as the
+# portable option spelling. `long` is not part of the flags2env TOML schema.
+[flags.classpath]
+env = "CLASSPATH"
+type = "string"
+help = "Runtime environment key CLASSPATH."
+
+[flags.comspec]
+env = "COMSPEC"
+type = "string"
+help = "Runtime environment key COMSPEC."
+
+[flags.in-nix-shell]
+env = "IN_NIX_SHELL"
+type = "string"
+help = "Runtime environment key IN_NIX_SHELL."
+
+[flags.nix-build-top]
+env = "NIX_BUILD_TOP"
+type = "string"
+help = "Runtime environment key NIX_BUILD_TOP."
+
+[flags.pythonpath]
+env = "PYTHONPATH"
+type = "string"
+help = "Runtime environment key PYTHONPATH."
+
+[flags.xdg-config-home]
+env = "XDG_CONFIG_HOME"
+type = "string"
+help = "Runtime environment key XDG_CONFIG_HOME."
+
+[flags.zed-pkg-install-concurrency]
+env = "ZED_PKG_INSTALL_CONCURRENCY"
+type = "string"
+help = "Runtime environment key ZED_PKG_INSTALL_CONCURRENCY."
+
+[flags.zed-pkg-layout-config]
+env = "ZED_PKG_LAYOUT_CONFIG"
+type = "string"
+help = "Runtime environment key ZED_PKG_LAYOUT_CONFIG."
+
+[flags.zed-pkg-max-artifact-bytes]
+env = "ZED_PKG_MAX_ARTIFACT_BYTES"
+type = "string"
+help = "Runtime environment key ZED_PKG_MAX_ARTIFACT_BYTES."
+
+[flags.zed-pkg-max-binary-entries]
+env = "ZED_PKG_MAX_BINARY_ENTRIES"
+type = "string"
+help = "Runtime environment key ZED_PKG_MAX_BINARY_ENTRIES."
+
+[flags.zed-pkg-max-registry-bytes]
+env = "ZED_PKG_MAX_REGISTRY_BYTES"
+type = "string"
+help = "Runtime environment key ZED_PKG_MAX_REGISTRY_BYTES."
+
+[flags.zed-pkg-max-unpacked-bytes]
+env = "ZED_PKG_MAX_UNPACKED_BYTES"
+type = "string"
+help = "Runtime environment key ZED_PKG_MAX_UNPACKED_BYTES."
+
+[commands.attolang]
+aliases = ["oreslang"]
+help = "AttoLang package import path interoperability."
+
+[commands.attolang.commands.paths]
+help = "Export installed AttoLang import roots from .zed/paths.json."
+
+[commands.attolang.commands.paths.flags.json]
+env = "ZED_PKG_ATTOLANG_JSON"
+aliases = ["json"]
+type = "bool"
+default = "false"
+help = "Emit machine-readable ATTO_PATH projection."
+
+[commands.attolang.commands.layers]
+help = "Plan Atto built-in library sources from the v1 inventory."
+
+[commands.attolang.commands.layers.flags.profile]
+env = "ZED_PKG_ATTOLANG_PROFILE"
+aliases = ["profile"]
+type = "string"
+help = "Select core, alloc or std."
