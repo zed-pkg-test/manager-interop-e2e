@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: zed-web-server-config
+data:
+  BIND_ADDR: "0.0.0.0:8081"
+  PUBLIC_REGISTRY_URL: "https://registry.zpkg.net"
+  RUST_LOG: "info"

@@ -1,0 +1,8 @@
+# Token is NOT a tfvar: export CLOUDFLARE_API_TOKEN in the shell instead
+# (Zone:DNS:Edit on zpkg.net + account R2 write).
+# IDs below are real (not secrets) — captured from the 2026-08-07 audit docs.
+account_id = "62b833940607839add74bd2379cac303"
+zone_id    = "b559136046dcffc550ee8b3ed49cdf09" # zpkg.net
+
+# Optional overrides (defaults in variables.tf):
+# r2_location        = "enam" # matches all four live zed-pkg buckets
