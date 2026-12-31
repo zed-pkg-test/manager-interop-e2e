@@ -1,0 +1,85 @@
+name = "zpkg-registry-proxy"
+main = "src/entry.js"
+compatibility_date = "2026-08-28"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+
+# Hostnames are the explicit machine-registry routes set of zed-api-server.rs.
+# `zpkg.net/v1/*` is the canonical CLI/SDK entry point; the dedicated
+# `registry.zpkg.net/*` hostname remains as a compatibility route. The Worker
+# rejects account/auth/admin paths before origin I/O, including compatibility
+# account routes that also happen to live below /v1.
+# Do not attach a GitHub token that could make private repositories observable
+# to this public edge. The OAuth app's own id and secret, which read only public
+# data, are used for one thing: checking who controls a repository on publish.
+# entry.js stamps every response with x-zed-edge: registry so outside-in
+# attestations can distinguish this Worker from the Rust origin and generic
+# Cloudflare error pages.
+
+[vars]
+# Empty while the old API server is off, so nothing is forwarded to it.
+ORIGIN_URL = ""
+# Where published artifacts are advertised for download. The CDN Worker serves
+# this bucket's content-addressed objects, so an install never depends on the
+# registry host being reachable.
+CDN_PUBLIC_URL = "https://cdn.zpkg.net"
+# Edge publishing needs this flag *and* the EDGE_PUBLISH_TOKEN secret. The flag
+# is the rollback: setting it to "false" closes the write path on the next
+# deploy regardless of what secrets the Worker still holds.
+EDGE_PUBLISH_ENABLED = "true"
+# "edge": this Worker answers publish, yank, org claims and search itself, from
+# D1 and R2. Any other value sends them to ORIGIN_URL first, as before.
+REGISTRY_BACKEND = "edge"
+# The same public id as in accounts/wrangler.toml. Its secret is
+# GITHUB_CLIENT_SECRET.
+GITHUB_CLIENT_ID = "Ov23lipLuEqBpng5bRqO"
+ORIGIN_TIMEOUT_MS = "4000"
+FALLBACK_TIMEOUT_MS = "4000"
+
+# Publishing while no zed-api-server origin is running. The Worker writes the
+# same content-addressed keys the CDN already serves, so nothing else has to
+# change for a published package to be installable.
+#
+# The write path needs both EDGE_PUBLISH_ENABLED = "true" above and the
+# EDGE_PUBLISH_TOKEN repository secret, which the deploy workflow reconciles
+# onto this Worker. Reconcile means equal: removing the repository secret
+# deletes it here on the next deploy, so revocation cannot be forgotten.
+# ZPKG_GITHUB_PACKAGES_TOKEN enables the GitHub Packages mirror the same way.
+[[r2_buckets]]
+binding = "ARTIFACTS"
+bucket_name = "zed-pkg-artifacts"
+
+# Accounts, org ownership and the package catalogue. Installs never read it.
+[[d1_databases]]
+binding = "DB"
+database_name = "zpkg-registry"
+database_id = "481f00a2-dcfc-4ab7-8e4f-aabde85e116d"
+migrations_dir = "../registry-db/migrations"
+
+# How often one address may search or list changes: the public reads that use D1.
+[[ratelimits]]
+name = "READ_LIMIT"
+namespace_id = "7301"
+simple = { limit = 60, period = 60 }
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+redact_query_string = true
+
+# The registry consumes public, bounded GitHub release sidecars through the
+# already-audited CDN Worker without making a recursive same-zone subrequest.
+[[services]]
+binding = "CDN"
+service = "zpkg-cdn"
+
+# Canonical client route. Keep this path-scoped so the zpkg.net website can
+# continue to own non-registry paths on the apex hostname.
+[[routes]]
+pattern = "zpkg.net/v1/*"
+zone_name = "zpkg.net"
+
+# Legacy/dedicated machine hostname kept for compatibility with older clients.
+[[routes]]
+pattern = "registry.zpkg.net/*"
+zone_name = "zpkg.net"

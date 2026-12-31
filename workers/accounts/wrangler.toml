@@ -1,0 +1,37 @@
+name = "zpkg-accounts"
+main = "src/index.js"
+compatibility_date = "2026-08-28"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+
+# The website app.zpkg.net, which reaches it through `app-proxy`. It has no
+# storage binding: the registry Worker makes every change to a package.
+# Secret: GITHUB_CLIENT_SECRET.
+
+[vars]
+PUBLIC_URL = "https://app.zpkg.net"
+# As registered with GitHub. This older address leads to PUBLIC_URL.
+CALLBACK_URL = "https://auth.zpkg.net/callback"
+# The GitHub OAuth app's public id. Sign-in answers 503 while this is empty.
+GITHUB_CLIENT_ID = "Ov23lipLuEqBpng5bRqO"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "zpkg-registry"
+database_id = "481f00a2-dcfc-4ab7-8e4f-aabde85e116d"
+migrations_dir = "../registry-db/migrations"
+
+# A named entry point that has no address of its own.
+[[services]]
+binding = "REGISTRY"
+service = "zpkg-registry-proxy"
+entrypoint = "site"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+redact_query_string = true
+
+[[routes]]
+pattern = "auth.zpkg.net"
+custom_domain = true

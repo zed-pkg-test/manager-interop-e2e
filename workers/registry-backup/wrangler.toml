@@ -1,0 +1,25 @@
+name = "zpkg-registry-backup"
+main = "src/index.js"
+compatibility_date = "2026-08-28"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+
+# Copies the registry database to a bucket that no other Worker is bound to.
+# It has no route, so only the schedule can start it.
+
+[triggers]
+crons = ["17 7 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "zpkg-registry"
+database_id = "481f00a2-dcfc-4ab7-8e4f-aabde85e116d"
+migrations_dir = "../registry-db/migrations"
+
+[[r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "zpkg-registry-backups"
+
+[observability]
+enabled = true
+head_sampling_rate = 1

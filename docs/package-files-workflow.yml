@@ -1,0 +1,39 @@
+# The only file, besides a README, in the repository zpkg-files/package-files.
+# Copy it to .github/workflows/copy.yml there, and set `ref` to a commit of
+# zed-infra's main branch that has workers/scripts/copy-to-github-releases.mjs.
+name: copy package files
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      from_start:
+        description: Look at every file again, for example after the registry database was restored
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: copy
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: zed-pkg/zed-infra
+          ref: SET_A_FULL_COMMIT_SHA
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v6.0.0
+        with:
+          node-version: "24.19.0"
+      - run: node workers/scripts/copy-to-github-releases.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FROM_START: ${{ inputs.from_start || false }}

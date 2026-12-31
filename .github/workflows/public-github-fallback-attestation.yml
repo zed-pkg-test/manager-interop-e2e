@@ -1,0 +1,50 @@
+name: public GitHub fallback attestation
+
+on:
+  push:
+    branches: ['tmp/zed-infra-148']
+
+permissions:
+  contents: read
+
+jobs:
+  attest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v6.0.0
+        with:
+          node-version: '24.19.0'
+
+      - name: Install and audit the locked Worker test runtime
+        run: |
+          npm ci --ignore-scripts --prefix workers
+          npm audit --audit-level=low --prefix workers
+
+      - name: Prove deterministic Worker behavior
+        run: npm test --prefix workers
+
+      - name: Attest GitHub, origin-down behavior, and live Cloudflare paths
+        env:
+          # Pull requests prove the exact Worker with a deliberately dead Rust
+          # origin plus the already-live CDN route. Main/scheduled/manual runs
+          # also require the production registry, full API, and organization
+          # login hostnames to carry their exact evidence headers/contracts.
+          ENFORCE_LIVE_REGISTRY: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+          ENFORCE_LIVE_EDGE: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+        run: |
+          set -euo pipefail
+          EVIDENCE_PATH="${RUNNER_TEMP}/public-github-fallback-attestation.json" \
+            node scripts/attest-public-github-fallback.mjs
+
+      - name: Retain the attestation even when a live boundary fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: public-github-fallback-attestation-${{ github.run_id }}
+          path: ${{ runner.temp }}/public-github-fallback-attestation.json
+          if-no-files-found: warn
+          retention-days: 90
