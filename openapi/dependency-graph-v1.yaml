@@ -1,0 +1,619 @@
+openapi: 3.1.0
+info:
+  title: zpkg dependency graph API
+  version: 1.0.0
+  description: >-
+    Download immutable declared requirements or one exact, content-addressed
+    resolution graph. JSON, YAML, and TOML are lossless projections of the
+    same typed document; DOT and Mermaid are convenience renderings.
+servers:
+  - url: https://registry.zpkg.net
+paths:
+  /v1/packages/{org}/{name}/versions/{version}/dependency-graph:
+    parameters:
+      - $ref: '#/components/parameters/Org'
+      - $ref: '#/components/parameters/Name'
+      - $ref: '#/components/parameters/Version'
+      - name: view
+        in: query
+        required: true
+        schema:
+          type: string
+          const: declared
+        description: This package-version route exposes declared requirements only.
+      - $ref: '#/components/parameters/Format'
+      - $ref: '#/components/parameters/IfNoneMatch'
+    get:
+      operationId: getDeclaredDependencyGraph
+      summary: Download immutable declared requirements
+      security:
+        - {}
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/DependencyGraph'
+        '304':
+          $ref: '#/components/responses/NotModified'
+        '400':
+          $ref: '#/components/responses/UnsupportedView'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '413':
+          $ref: '#/components/responses/RepresentationTooLarge'
+        '422':
+          $ref: '#/components/responses/GraphLimitExceeded'
+    head:
+      operationId: headDeclaredDependencyGraph
+      summary: Inspect declared graph metadata without a response body
+      security:
+        - {}
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/DependencyGraphHead'
+        '304':
+          $ref: '#/components/responses/NotModified'
+        '400':
+          $ref: '#/components/responses/UnsupportedView'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '413':
+          $ref: '#/components/responses/RepresentationTooLarge'
+        '422':
+          $ref: '#/components/responses/GraphLimitExceeded'
+  /v1/packages/{org}/{name}/versions/{version}/dependency-graph/export/{format}:
+    parameters:
+      - $ref: '#/components/parameters/Org'
+      - $ref: '#/components/parameters/Name'
+      - $ref: '#/components/parameters/Version'
+      - $ref: '#/components/parameters/ExportFormat'
+      - $ref: '#/components/parameters/IfNoneMatch'
+    get:
+      operationId: exportDeclaredDependencyGraph
+      summary: Download an additional declared-graph representation
+      security:
+        - {}
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/DependencyGraphExport'
+        '304':
+          $ref: '#/components/responses/NotModified'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '413':
+          $ref: '#/components/responses/RepresentationTooLarge'
+        '422':
+          $ref: '#/components/responses/ExportUnprocessable'
+    head:
+      operationId: headDeclaredDependencyGraphExport
+      summary: Inspect additional export metadata without a response body
+      security:
+        - {}
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/DependencyGraphExportHead'
+        '304':
+          $ref: '#/components/responses/NotModified'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '413':
+          $ref: '#/components/responses/RepresentationTooLarge'
+        '422':
+          $ref: '#/components/responses/ExportUnprocessable'
+  /v1/resolutions/{resolution_digest}/dependency-graph:
+    parameters:
+      - name: resolution_digest
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Sha256Digest'
+        description: Digest identifying the exact resolver input/output record.
+      - $ref: '#/components/parameters/Format'
+      - name: target
+        in: query
+        schema:
+          type: string
+          minLength: 1
+        description: Explicit projection target. Produces a new projected graph digest.
+      - name: feature
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        style: form
+        explode: true
+        description: Repeatable feature projection filter.
+      - name: kind
+        in: query
+        schema:
+          type: array
+          items:
+            $ref: '#/components/schemas/DependencyKind'
+        style: form
+        explode: true
+        description: Repeatable dependency-kind projection filter.
+      - name: max_depth
+        in: query
+        schema:
+          type: integer
+          format: uint32
+          minimum: 0
+        description: Explicit maximum traversal depth for a projected graph.
+      - $ref: '#/components/parameters/IfNoneMatch'
+    get:
+      operationId: getResolvedDependencyGraph
+      summary: Download an exact resolution graph or explicit projection
+      security:
+        - {}
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/DependencyGraph'
+        '304':
+          $ref: '#/components/responses/NotModified'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '413':
+          $ref: '#/components/responses/RepresentationTooLarge'
+        '422':
+          $ref: '#/components/responses/GraphLimitExceeded'
+    head:
+      operationId: headResolvedDependencyGraph
+      summary: Inspect resolved graph metadata without a response body
+      security:
+        - {}
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/DependencyGraphHead'
+        '304':
+          $ref: '#/components/responses/NotModified'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '413':
+          $ref: '#/components/responses/RepresentationTooLarge'
+        '422':
+          $ref: '#/components/responses/GraphLimitExceeded'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: delegated JWT or zpkg registry token
+      description: >-
+        Required only for protected internal or private package graphs. Browser
+        callers present the audience-bound product delegation; CLI callers
+        present a live token scoped to the package organization. Authorization
+        failures are concealed as the same 404 as an unknown graph.
+  parameters:
+    Org:
+      name: org
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    Name:
+      name: name
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    Version:
+      name: version
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    Format:
+      name: format
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [json, yaml, yml, toml, dot, graphviz, mermaid, mmd]
+      description: >-
+        Optional download-format override. If it conflicts with Accept, the
+        server returns 406 rather than silently choosing one representation.
+        yml, graphviz, and mmd are aliases for yaml, dot, and mermaid.
+    ExportFormat:
+      name: format
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [json5, xml, csv, msgpack, messagepack, mpk, protobuf, proto, pb]
+      description: >-
+        Additional representation selected by path. Aliases produce the same
+        canonical media type and filename extension as their primary spelling.
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      required: false
+      schema:
+        type: string
+      description: >-
+        Representation-specific validator from a previous response. The
+        emitted ETag is strong, while RFC 9110 requires If-None-Match to use
+        weak comparison for GET and HEAD. A match returns 304 with no body for
+        the same representation only; a JSON validator never matches a YAML
+        or TOML request.
+  schemas:
+    DependencyGraphDocument:
+      $ref: ../schemas/dependency-graph-v1.json
+    DependencyKind:
+      type: string
+      enum: [runtime, build, development, peer, tooling]
+    Sha256Digest:
+      type: string
+      pattern: '^sha256:[0-9a-f]{64}$'
+    ApiError:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+  headers:
+    GraphDigest:
+      description: >-
+        Semantic graph identity shared by JSON, YAML, and TOML. The example
+        value is the committed diamond golden fixture's digest, identical in
+        every authoritative representation of that graph.
+      required: true
+      schema:
+        $ref: '#/components/schemas/Sha256Digest'
+      example: 'sha256:78265784f1e4f3f71125c1c4fd7a40b44abc3fb54994cab7aad9549a291565f8'
+    ETag:
+      description: >-
+        Strong representation-specific validator over the encoded response
+        bytes. For one graph the JSON, YAML, and TOML values all differ, and
+        none of them equals the x-zpkg-graph-digest value.
+      required: true
+      schema:
+        type: string
+    ContentDisposition:
+      description: >-
+        Server-generated attachment filename derived from validated package
+        coordinates or the resolution digest plus the format extension.
+        Caller-supplied path separators, control characters, quotes, and
+        non-ASCII bytes are never reflected.
+      required: true
+      schema:
+        type: string
+        pattern: '^attachment; filename="[A-Za-z0-9._+-]+\.(json|yaml|toml|dot|mmd|json5|xml|csv|msgpack|pb)"$'
+      example: 'attachment; filename="acme_app_1.0.0.dependency-graph.json"'
+    CacheControl:
+      description: >-
+        Public immutable artifacts may be cached; protected internal/private
+        artifacts and indistinguishable denied responses use private, no-store.
+      required: true
+      schema:
+        type: string
+    GraphAuthoritative:
+      description: >-
+        True for reversible interchange representations; false for Graphviz,
+        Mermaid, and the flat CSV analytics projection.
+      required: true
+      schema:
+        type: boolean
+    ContentLength:
+      description: Exact byte length of the selected GET representation.
+      required: true
+      schema:
+        type: integer
+        format: uint64
+        minimum: 0
+    VaryGraphRequest:
+      description: >-
+        The selected graph representation varies on Accept. Authorized private
+        responses additionally vary on Authorization and are never stored.
+      required: true
+      schema:
+        type: string
+        enum: [Accept, 'Accept, Authorization']
+  responses:
+    DependencyGraph:
+      description: >-
+        Complete graph or explicit projection. Limits never silently truncate
+        it. The three authoritative examples below are the committed declared
+        golden fixture: all three decode to one typed document and one
+        graph_digest, while each representation carries its own strong ETag.
+      headers:
+        x-zpkg-graph-digest:
+          $ref: '#/components/headers/GraphDigest'
+        x-zpkg-graph-authoritative:
+          $ref: '#/components/headers/GraphAuthoritative'
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Cache-Control:
+          $ref: '#/components/headers/CacheControl'
+        Content-Disposition:
+          $ref: '#/components/headers/ContentDisposition'
+        Content-Length:
+          $ref: '#/components/headers/ContentLength'
+        Vary:
+          $ref: '#/components/headers/VaryGraphRequest'
+      content:
+        application/vnd.zpkg.dependency-graph.v1+json:
+          schema:
+            $ref: '#/components/schemas/DependencyGraphDocument'
+          example:
+            dependencies:
+              - default_features: true
+                kind: runtime
+                name: corelib
+                optional: false
+                org: acme
+                registry_id: registry:zpkg-primary
+                requirement: ^2
+              - default_features: false
+                features: [tls]
+                kind: runtime
+                name: tlslib
+                optional: true
+                org: acme
+                registry_id: registry:zpkg-primary
+                requirement: ^1.2
+                target: cfg(unix)
+            graph_digest: sha256:a4da2935ea46d23ebdd2f667976e537e111f20ce63c482b4eeeaab0cbee1eee8
+            package:
+              name: app
+              org: acme
+              registry_id: registry:zpkg-primary
+              version: 1.0.0
+            schema: zpkg/dependency-graph/v1
+            view: declared
+        application/vnd.zpkg.dependency-graph.v1+yaml:
+          schema:
+            $ref: '#/components/schemas/DependencyGraphDocument'
+          example: |
+            dependencies:
+            - default_features: true
+              kind: runtime
+              name: corelib
+              optional: false
+              org: acme
+              registry_id: registry:zpkg-primary
+              requirement: ^2
+            - default_features: false
+              features:
+              - tls
+              kind: runtime
+              name: tlslib
+              optional: true
+              org: acme
+              registry_id: registry:zpkg-primary
+              requirement: ^1.2
+              target: cfg(unix)
+            graph_digest: sha256:a4da2935ea46d23ebdd2f667976e537e111f20ce63c482b4eeeaab0cbee1eee8
+            package:
+              name: app
+              org: acme
+              registry_id: registry:zpkg-primary
+              version: 1.0.0
+            schema: zpkg/dependency-graph/v1
+            view: declared
+        application/vnd.zpkg.dependency-graph.v1+toml:
+          schema:
+            $ref: '#/components/schemas/DependencyGraphDocument'
+          example: |
+            schema = "zpkg/dependency-graph/v1"
+            view = "declared"
+            graph_digest = "sha256:a4da2935ea46d23ebdd2f667976e537e111f20ce63c482b4eeeaab0cbee1eee8"
+
+            [package]
+            name = "app"
+            org = "acme"
+            registry_id = "registry:zpkg-primary"
+            version = "1.0.0"
+
+            [[dependencies]]
+            default_features = true
+            kind = "runtime"
+            name = "corelib"
+            optional = false
+            org = "acme"
+            registry_id = "registry:zpkg-primary"
+            requirement = "^2"
+
+            [[dependencies]]
+            default_features = false
+            features = ["tls"]
+            kind = "runtime"
+            name = "tlslib"
+            optional = true
+            org = "acme"
+            registry_id = "registry:zpkg-primary"
+            requirement = "^1.2"
+            target = "cfg(unix)"
+        'text/vnd.graphviz; charset=utf-8':
+          schema:
+            type: string
+        'text/vnd.mermaid; charset=utf-8':
+          schema:
+            type: string
+    DependencyGraphHead:
+      description: Same status and metadata headers as GET, with no response body.
+      headers:
+        x-zpkg-graph-digest:
+          $ref: '#/components/headers/GraphDigest'
+        x-zpkg-graph-authoritative:
+          $ref: '#/components/headers/GraphAuthoritative'
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Cache-Control:
+          $ref: '#/components/headers/CacheControl'
+        Content-Disposition:
+          $ref: '#/components/headers/ContentDisposition'
+        Content-Length:
+          $ref: '#/components/headers/ContentLength'
+        Vary:
+          $ref: '#/components/headers/VaryGraphRequest'
+    DependencyGraphExport:
+      description: >-
+        Additional projection of the same finalized dependency-graph document.
+        CSV is spreadsheet-safe and non-authoritative; the other formats are
+        reversible interchange representations.
+      headers:
+        x-zpkg-graph-digest:
+          $ref: '#/components/headers/GraphDigest'
+        x-zpkg-graph-authoritative:
+          $ref: '#/components/headers/GraphAuthoritative'
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Cache-Control:
+          $ref: '#/components/headers/CacheControl'
+        Content-Disposition:
+          $ref: '#/components/headers/ContentDisposition'
+        Content-Length:
+          $ref: '#/components/headers/ContentLength'
+        Vary:
+          $ref: '#/components/headers/VaryGraphRequest'
+      content:
+        application/vnd.zpkg.dependency-graph.v1+json5:
+          schema:
+            type: string
+            description: Comments followed by the canonical JSON document.
+        application/vnd.zpkg.dependency-graph.v1+xml:
+          schema:
+            type: string
+        text/csv:
+          schema:
+            type: string
+        application/vnd.zpkg.dependency-graph.v1+msgpack:
+          schema:
+            type: string
+            format: binary
+        application/vnd.zpkg.dependency-graph.v1+protobuf:
+          schema:
+            type: string
+            format: binary
+    DependencyGraphExportHead:
+      description: Same status and export metadata headers as GET, with no response body.
+      headers:
+        x-zpkg-graph-digest:
+          $ref: '#/components/headers/GraphDigest'
+        x-zpkg-graph-authoritative:
+          $ref: '#/components/headers/GraphAuthoritative'
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Cache-Control:
+          $ref: '#/components/headers/CacheControl'
+        Content-Disposition:
+          $ref: '#/components/headers/ContentDisposition'
+        Content-Length:
+          $ref: '#/components/headers/ContentLength'
+        Vary:
+          $ref: '#/components/headers/VaryGraphRequest'
+    NotModified:
+      description: >-
+        Representation unchanged for the presented If-None-Match validator.
+        Metadata headers match the 200 response; there is no body. Weak
+        comparison is used as RFC 9110 requires for GET and HEAD, but the
+        opaque tag still identifies only one byte representation.
+      headers:
+        x-zpkg-graph-digest:
+          $ref: '#/components/headers/GraphDigest'
+        x-zpkg-graph-authoritative:
+          $ref: '#/components/headers/GraphAuthoritative'
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Cache-Control:
+          $ref: '#/components/headers/CacheControl'
+        Content-Disposition:
+          $ref: '#/components/headers/ContentDisposition'
+        Content-Length:
+          $ref: '#/components/headers/ContentLength'
+        Vary:
+          $ref: '#/components/headers/VaryGraphRequest'
+    UnsupportedView:
+      description: >-
+        Missing or non-declared view selection on the package-version route.
+        That route never serves a resolved graph; exact graphs are addressed
+        only by resolution digest, so there is no package-version-addressed
+        universal resolution.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            code: unsupported_view
+            message: package-version dependency graphs are declared-view only
+    NotFound:
+      description: Missing or unauthorized internal/private graph; responses are intentionally indistinguishable.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/CacheControl'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            code: not_found
+            message: dependency graph not found
+    NotAcceptable:
+      description: Accept and format selection conflict or unsupported representation.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            code: format_conflict
+            message: requested graph representations conflict
+    RepresentationTooLarge:
+      description: Encoded representation would exceed the advertised byte limit.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            code: graph_representation_too_large
+            message: dependency graph representation exceeds the server limit
+    GraphLimitExceeded:
+      description: Resolution graph exceeds a node, edge, depth, or build-time policy limit.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            code: graph_limit_exceeded
+            message: dependency graph exceeds the server limit
+    ExportUnprocessable:
+      description: >-
+        The graph exceeds a structural limit, or the selected text
+        representation cannot preserve one of its characters. The server
+        refuses to replace or truncate data.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          examples:
+            graphLimit:
+              value:
+                code: graph_limit_exceeded
+                message: dependency graph exceeds the server node or edge limit
+            xmlCharacter:
+              value:
+                code: graph_not_representable
+                message: dependency graph contains a character XML 1.0 cannot represent
