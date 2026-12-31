@@ -1,0 +1,21 @@
+name = "zpkg-api-proxy"
+main = "src/index.js"
+compatibility_date = "2026-09-07"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+
+# The registry's routes, answered by the registry Worker. Everything else is
+# a 404.
+
+[[services]]
+binding = "REGISTRY"
+service = "zpkg-registry-proxy"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+redact_query_string = true
+
+[[routes]]
+pattern = "api.zpkg.net/*"
+zone_name = "zpkg.net"

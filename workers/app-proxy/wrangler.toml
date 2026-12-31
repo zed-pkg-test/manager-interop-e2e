@@ -1,0 +1,20 @@
+name = "zpkg-app-proxy"
+main = "src/index.js"
+compatibility_date = "2026-08-28"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+
+# The website where people manage their packages.
+
+[[services]]
+binding = "ACCOUNTS"
+service = "zpkg-accounts"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+redact_query_string = true
+
+[[routes]]
+pattern = "app.zpkg.net/*"
+zone_name = "zpkg.net"

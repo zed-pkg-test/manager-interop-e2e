@@ -1,0 +1,70 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: zed-pkg-public
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - user.zpkg.example.com
+        - app.zpkg.example.com
+        - api.zpkg.example.com
+        - registry.zpkg.example.com
+      secretName: zed-pkg-public-tls
+  rules:
+    # Signed-in / per-user UI — zed-web-server.rs
+    - host: user.zpkg.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: zed-web-server
+                port:
+                  number: 8080
+    # Compatibility alias for the same web service
+    - host: app.zpkg.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: zed-web-server
+                port:
+                  number: 8080
+    # Full zed-api-server.rs (auth, admin, registry, everything)
+    - host: api.zpkg.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: zed-api-server
+                port:
+                  number: 8080
+    # Registry Host is constrained to the exact machine-route table by both
+    # the Cloudflare Worker and zed-api-server.rs. /v1 is only an Ingress
+    # routing prefix; it is not broad authorization for /v1/account routes.
+    - host: registry.zpkg.example.com
+      http:
+        paths:
+          - path: /healthz
+            pathType: Exact
+            backend:
+              service:
+                name: zed-api-server
+                port:
+                  number: 8080
+          - path: /v1
+            pathType: Prefix
+            backend:
+              service:
+                name: zed-api-server
+                port:
+                  number: 8080

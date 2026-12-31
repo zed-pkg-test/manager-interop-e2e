@@ -1,0 +1,24 @@
+# Root Application of the example. It points Argo CD at k8s/apps, which holds
+# one child Application for each service.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: zed
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://git.example.com/your-org/zed-infra.git
+    targetRevision: main
+    path: examples/self-hosting/k8s/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,28 @@
+{
+  "name": "zpkg-net-edge-workers",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "test": "npm run test:unit && npm run test:types && npm run test:runtime",
+    "test:unit": "node --test shared/*.test.js api-proxy/src/*.test.js registry-proxy/src/*.test.js cdn-proxy/src/*.test.js org-proxy/src/*.test.js scripts/cf-lease.test.js scripts/sync-worker-secrets.test.js scripts/copy-to-github-releases.test.js",
+    "test:types": "tsc --allowJs --noEmit --strict --target es2022 --module nodenext shared/origin-transition.js",
+    "test:runtime": "node tests/run-runtime-tests.mjs"
+  },
+  "devDependencies": {
+    "miniflare": "5.20261217.1",
+    "typescript": "5.9.3",
+    "ws": "8.23.4"
+  },
+  "overrides": {
+    "sharp": "0.35.5",
+    "undici": "7.30.1",
+    "ws": "$ws"
+  },
+  "dependencies": {
+    "smol-toml": "1.9.1",
+    "wrangler": "4.129.1"
+  }
+}
