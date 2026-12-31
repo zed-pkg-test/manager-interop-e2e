@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SemanticSearchResponse",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SemanticHit"
+      }
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "$defs": {
+    "SemanticHit": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "distance": {
+          "description": "Cosine distance (0 = identical direction, 2 = opposite). Lower is nearer.",
+          "type": "number",
+          "format": "double"
+        },
+        "name": {
+          "type": "string"
+        },
+        "org": {
+          "type": "string"
+        },
+        "project": {
+          "description": "Middle level of `@org.project.name`; absent for a two-level package.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "org",
+        "name",
+        "distance"
+      ]
+    }
+  }
+}

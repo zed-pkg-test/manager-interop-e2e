@@ -1,0 +1,363 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ZedInterfacesSchemaIndex",
+  "description": "Demarcates which JSON Schemas are code-generated into the front-end language slices. Rust is deliberately absent: src/rust is the hand-written source of truth that schemas/*.json are generated FROM (cargo run --example generate_schemas), so every schema is already a Rust type. Dart and TypeScript are generated the other way round, from these schemas into src/dart and src/ts, and only for the subset a browser, Flutter app, or editor integration actually parses.",
+  "rule": "A schema is front-end-facing if and only if a non-Rust client decodes it directly from a public registry, sync, or inspection wire contract. Toolchain and on-disk formats (manifest, lockfile, environment plans, nix/oci/native adapter records, publish metadata) stay Rust-only: they are consumed by zed-cli and the servers, and generating them would put 20+ transitive types into every front-end bundle for no consumer.",
+  "targets": [
+    "dart",
+    "ts"
+  ],
+  "schemas": [
+    {
+      "file": "api-error.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Error envelope of every registry endpoint; every client renders it."
+    },
+    {
+      "file": "audit-integrity-response.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "The same screen verifies the hash chain client-side."
+    },
+    {
+      "file": "audit-log-response.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Org governance screen renders the audit trail."
+    },
+    {
+      "file": "binary-artifact-list-v1.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Registry release pages list the target-qualified binary artifacts available to browser and Flutter clients."
+    },
+    {
+      "file": "binary-artifact-lock-v1.json",
+      "targets": [],
+      "why": "Versioned frozen binary resolution provenance; toolchain and on-disk lock integration only."
+    },
+    {
+      "file": "binary-artifact-metadata-v1.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Exact target-qualified binary artifact metadata returned by registry HTTP APIs."
+    },
+    {
+      "file": "binary-artifact-publish-meta-v1.json",
+      "targets": [],
+      "why": "Multipart publication metadata assembled and verified by the CLI and registry server."
+    },
+    {
+      "file": "binary-artifact-v1.json",
+      "targets": [],
+      "why": "Secure in-archive native-binary integrity descriptor consumed by zed-cli and registry verification only."
+    },
+    {
+      "file": "channel-route.json",
+      "targets": [],
+      "why": "Resolved native-host publish/pull destination for one release channel — release tooling only."
+    },
+    {
+      "file": "claim-org-request.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Org claim flow is a web form."
+    },
+    {
+      "file": "claim-org-response.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Org claim flow is a web form."
+    },
+    {
+      "file": "consumer-registration-request-v1.json",
+      "targets": [],
+      "why": "Unpublished consumer registration is emitted by zed-cli and consumed by the registry/server control plane; no browser, Flutter, or editor client decodes it directly."
+    },
+    {
+      "file": "dependency-graph-v1.json",
+      "targets": [],
+      "why": "Resolution/graph contract consumed by zed-cli and the servers (DEN-2864); a front end renders resolved versions, not the graph that produced them."
+    },
+    {
+      "file": "embedding-upsert-request.json",
+      "targets": [],
+      "why": "Server-side index ingestion; never issued by a front end."
+    },
+    {
+      "file": "environment-lock-v1.json",
+      "targets": [],
+      "why": "Toolchain/environment planning — CLI only."
+    },
+    {
+      "file": "environment-plan-v1.json",
+      "targets": [],
+      "why": "Toolchain/environment planning — CLI only."
+    },
+    {
+      "file": "environment-plan.json",
+      "targets": [],
+      "why": "Toolchain/environment planning — CLI only."
+    },
+    {
+      "file": "inspection-report.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Versioned diagnostics and safe recommended actions decoded by editor integrations."
+    },
+    {
+      "file": "lockfile.json",
+      "targets": [],
+      "why": "On-disk .zpkg.lock model — zed-cli and the servers only."
+    },
+    {
+      "file": "manifest.json",
+      "targets": [],
+      "why": "On-disk .zpkg.toml model — zed-cli and the servers only."
+    },
+    {
+      "file": "native-dependency-lock.json",
+      "targets": [],
+      "why": "Native-registry interop record — CLI and servers only."
+    },
+    {
+      "file": "native-registry-adapter-record.json",
+      "targets": [],
+      "why": "Native-registry interop record — CLI and servers only."
+    },
+    {
+      "file": "nix-adapter-record.json",
+      "targets": [],
+      "why": "Nix interop record — CLI only."
+    },
+    {
+      "file": "nix-export-plan.json",
+      "targets": [],
+      "why": "Nix interop record — CLI only."
+    },
+    {
+      "file": "nix-export-section.json",
+      "targets": [],
+      "why": "Nix interop record — CLI only."
+    },
+    {
+      "file": "oci-adapter-record.json",
+      "targets": [],
+      "why": "OCI interop record — CLI and servers only."
+    },
+    {
+      "file": "package-list-response.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Registry browse/index listing."
+    },
+    {
+      "file": "package-metadata.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "GET /packages/{org}/{name} — the package detail page."
+    },
+    {
+      "file": "pre-interest-registration-request-v1.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Individual and organization pre-interest forms submit this strict public write contract."
+    },
+    {
+      "file": "public-intake-accepted-v1.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Both public forms render the generic 202 envelope without reflected contact data."
+    },
+    {
+      "file": "public-intake-error-v1.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Both public forms handle the same closed, PII-free error categories."
+    },
+    {
+      "file": "publish-meta.json",
+      "targets": [],
+      "why": "Publish-time provenance blob assembled by the CLI."
+    },
+    {
+      "file": "publish-response.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Shown after a UI-driven or extension-driven publish."
+    },
+    {
+      "file": "quote-request-v1.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "The organization quote form submits this strict public write contract."
+    },
+    {
+      "file": "registry-archive-manifest-v1.json",
+      "targets": [],
+      "why": "Registry protocol v1 trust and archive verification is currently implemented by the Rust client and server boundary."
+    },
+    {
+      "file": "registry-checkpoint-v1.json",
+      "targets": [],
+      "why": "Registry protocol v1 trust and checkpoint verification is currently implemented by the Rust client and server boundary."
+    },
+    {
+      "file": "registry-discovery-v1.json",
+      "targets": [],
+      "why": "Registry protocol v1 trust enrollment is currently implemented by the Rust client and server boundary."
+    },
+    {
+      "file": "registry-index-record-v1.json",
+      "targets": [],
+      "why": "Registry protocol v1 sparse-index verification is currently implemented by the Rust client and server boundary."
+    },
+    {
+      "file": "registry-index-snapshot-v1.json",
+      "targets": [],
+      "why": "Registry protocol v1 snapshot verification is currently implemented by the Rust client and server boundary."
+    },
+    {
+      "file": "registry-namespace-claim-receipt.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Organization governance screens render and audit provider claim results."
+    },
+    {
+      "file": "registry-namespace-plan.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Cross-registry organization claim planning is rendered by web and Flutter administration flows."
+    },
+    {
+      "file": "registry-protocol-error-v1.json",
+      "targets": [],
+      "why": "Registry protocol v1 fail-closed errors are currently implemented by the Rust client and server boundary."
+    },
+    {
+      "file": "registry-publish-request-v1.json",
+      "targets": [],
+      "why": "Registry protocol v1 publication verification is currently implemented by the Rust client and server boundary."
+    },
+    {
+      "file": "release-impact-request-v1.json",
+      "targets": [],
+      "why": "Release-impact planning is a CLI/server automation contract; front ends consume resulting release metadata rather than this control-plane request."
+    },
+    {
+      "file": "search-response.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Keyword search results."
+    },
+    {
+      "file": "semantic-search-request.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Semantic search is issued straight from the UI."
+    },
+    {
+      "file": "semantic-search-response.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Semantic search results, incl. per-hit scores the UI displays."
+    },
+    {
+      "file": "sync-change-event.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Live sync envelope decoded by browser and Flutter transports."
+    },
+    {
+      "file": "sync-conflict-resolution.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Sync client configuration surfaced in UI settings."
+    },
+    {
+      "file": "sync-error-policy.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Sync client configuration surfaced in UI settings."
+    },
+    {
+      "file": "sync-write-mode.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Sync client configuration surfaced in UI settings."
+    },
+    {
+      "file": "version-metadata.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "GET /packages/{org}/{name}/{version} — the version detail page."
+    },
+    {
+      "file": "yank-request.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Yank/unyank is exposed in the package admin UI."
+    },
+    {
+      "file": "yank-response.json",
+      "targets": [
+        "dart",
+        "ts"
+      ],
+      "why": "Yank/unyank is exposed in the package admin UI."
+    }
+  ]
+}

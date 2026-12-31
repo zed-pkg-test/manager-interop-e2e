@@ -1,0 +1,17 @@
+{
+  "published": {
+    "download_url": "/v1/artifacts/abc",
+    "format": "tar.gz",
+    "name": "http-kit",
+    "org": "acme",
+    "owner_id": "0b5c1f0e-6a51-4b0e-9a63-1f1f3c1f7d11",
+    "published_at": "2026-08-06T00:00:00Z",
+    "registry_received_at": "2026-08-06T00:00:01Z",
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "size": 4096,
+    "vcs_commit": "cccccccccccccccccccccccccccccccccccccccc",
+    "vcs_tag": "v1.0.0",
+    "version": "1.0.0",
+    "yanked": false
+  }
+}

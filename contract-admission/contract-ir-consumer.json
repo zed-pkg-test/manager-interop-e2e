@@ -1,0 +1,33 @@
+{
+  "schema": "ores.contract-ir-consumer/v1",
+  "linearIssue": "DEN-3828",
+  "architectureIssue": "ORESoftware/typespec-json-schema-validator#20",
+  "repository": "zed-pkg/zed-interfaces",
+  "repositoryRole": "interfaces",
+  "canonicalAuthorityRepository": "zed-pkg/zed-interfaces",
+  "evidenceScope": "repository-local-canary-only",
+  "validator": {
+    "repository": "ORESoftware/typespec-json-schema-validator",
+    "actionCommit": "4cf581a45a9995e6a6adfd67be89759030a7c7c0",
+    "contractIrSchema": "ores.typespec-json-schema-validator.contract-ir/v1"
+  },
+  "authorityModel": {
+    "typespec": "independently-authored-peer-authority",
+    "jsonSchema": "independently-authored-peer-authority",
+    "generatedJsonSchema": "comparison-evidence-only",
+    "precedence": "none"
+  },
+  "admission": {
+    "requirePassedReceipt": true,
+    "requireAdmissibleContractIr": true,
+    "requireZeroUnexplainedFindings": true,
+    "rejectEditableAuthority": true,
+    "allowFallbackAuthority": false
+  },
+  "downstreamResponsibilities": [
+    "own-peer-authorities",
+    "preserve-public-and-server-scope-separation",
+    "preserve-legacy-and-validation-pipeline-boundaries",
+    "block-projection-on-stale-or-incomplete-admission"
+  ]
+}

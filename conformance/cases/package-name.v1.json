@@ -1,0 +1,148 @@
+{
+  "schema": "ores.conformance.case/v1",
+  "kind": "behavior",
+  "id": "package-name",
+  "version": 1,
+  "input": {
+    "valid": [
+      {
+        "name": "@acme.net.http",
+        "native": true,
+        "levels": [
+          "acme",
+          "net",
+          "http"
+        ],
+        "npm": "@acme/net.http"
+      },
+      {
+        "name": "@acme.net.flags-2-env",
+        "native": true,
+        "levels": [
+          "acme",
+          "net",
+          "flags-2-env"
+        ],
+        "npm": "@acme/net.flags-2-env"
+      },
+      {
+        "name": "@0x.a_b.c-",
+        "native": true,
+        "levels": [
+          "0x",
+          "a_b",
+          "c-"
+        ],
+        "npm": "@0x/a_b.c-"
+      },
+      {
+        "name": "@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b.c",
+        "native": true,
+        "levels": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "b",
+          "c"
+        ],
+        "npm": "@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/b.c"
+      },
+      {
+        "name": "@org.'project.1'.foo",
+        "native": false,
+        "levels": [
+          "org",
+          "project.1",
+          "foo"
+        ],
+        "npm": "@org/project.1.foo"
+      },
+      {
+        "name": "@'org.foobar'.net.http",
+        "native": false,
+        "levels": [
+          "org.foobar",
+          "net",
+          "http"
+        ],
+        "npm": "@org.foobar/net.http"
+      },
+      {
+        "name": "@acme.net.'lodash.get'",
+        "native": false,
+        "levels": [
+          "acme",
+          "net",
+          "lodash.get"
+        ],
+        "npm": "@acme/net.lodash.get"
+      }
+    ],
+    "invalid": [
+      "",
+      "@",
+      "acme.net.http",
+      "@acme",
+      "@acme.http",
+      "@acme.net.http.client",
+      "@acme/net/http",
+      "@acme/net.http",
+      "@acme.net/http",
+      "@Acme.net.http",
+      "@acme..http",
+      "@.net.http",
+      "@acme.net.",
+      "@-acme.net.http",
+      "@_acme.net.http",
+      "@acme.net.ht tp",
+      "@acme.net.http\n",
+      "@acme.nét.http",
+      "@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b.c",
+      "@acme.'net'.http",
+      "@acme.'net.1.http",
+      "@acme.net.1'.http",
+      "@acme.'net..1'.http",
+      "@acme.'.net'.http",
+      "@acme.'net.'.http",
+      "@acme.'net/1.0'.http",
+      "@acme.'Net.1'.http",
+      "@acme.'net.1'x.http",
+      "@acme.x'net.1'.http",
+      "@acme.''.http",
+      "@'org.foobar'.http",
+      "@acme.'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'.http"
+    ],
+    "imports": [
+      {
+        "source": "@acme.net.http",
+        "name": "@acme.net.http",
+        "export": null
+      },
+      {
+        "source": "@acme.net.http/client/tls",
+        "name": "@acme.net.http",
+        "export": "client/tls"
+      },
+      {
+        "source": "@acme.'net.1'.http/client",
+        "name": "@acme.'net.1'.http",
+        "export": "client"
+      },
+      {
+        "source": "@acme/net/http",
+        "name": null
+      },
+      {
+        "source": "@acme/net.http",
+        "name": null
+      },
+      {
+        "source": "github.com/acme/net/src",
+        "name": null
+      }
+    ]
+  },
+  "expected": "Every valid name parses to its levels and prints back unchanged; every invalid name is refused; an import splits at the first slash.",
+  "notes": [
+    "Same grammar as atto-spec language/package-dependencies-v1.md.",
+    "A name with native false has a quoted level. It is legal only for a source other than Zed."
+  ]
+}
