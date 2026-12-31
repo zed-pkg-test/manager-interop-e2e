@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "feature": "package-names",
+  "language": "AttoLang",
+  "status": "target-not-backend-proof",
+  "contract": "language/package-names-v1.md",
+  "codeHosts": [
+    "com.gitlab",
+    "org.bitbucket",
+    "com.github"
+  ],
+  "reservedHosts": [
+    "org.codeberg",
+    "co.huggingface"
+  ],
+  "maxLength": 214,
+  "note": "unquoted: whether an import may write the name without quotes. For a refused name, reason names the rule: drop-at and add-at also have a recommended message.",
+  "valid": [
+    {
+      "name": "org.foo.abc.xyz",
+      "kind": "domain",
+      "owner": "org.foo",
+      "project": "abc",
+      "package": "xyz",
+      "npm": "@org.foo/abc.xyz",
+      "folder": "org.foo/abc/xyz",
+      "unquoted": true
+    },
+    {
+      "name": "uk.co.foo.abc.xyz",
+      "kind": "domain",
+      "owner": "uk.co.foo",
+      "project": "abc",
+      "package": "xyz",
+      "npm": "@uk.co.foo/abc.xyz",
+      "folder": "uk.co.foo/abc/xyz",
+      "unquoted": true
+    },
+    {
+      "name": "org.my-site.abc.http-cli_2",
+      "kind": "domain",
+      "owner": "org.my-site",
+      "project": "abc",
+      "package": "http-cli_2",
+      "npm": "@org.my-site/abc.http-cli_2",
+      "folder": "org.my-site/abc/http-cli_2",
+      "unquoted": false
+    },
+    {
+      "name": "org.3m.abc.xyz",
+      "kind": "domain",
+      "owner": "org.3m",
+      "project": "abc",
+      "package": "xyz",
+      "npm": "@org.3m/abc.xyz",
+      "folder": "org.3m/abc/xyz",
+      "unquoted": false
+    },
+    {
+      "name": "xn--p1ai.xn--e1afmkfd.abc.xyz",
+      "kind": "domain",
+      "owner": "xn--p1ai.xn--e1afmkfd",
+      "project": "abc",
+      "package": "xyz",
+      "npm": "@xn--p1ai.xn--e1afmkfd/abc.xyz",
+      "folder": "xn--p1ai.xn--e1afmkfd/abc/xyz",
+      "unquoted": false
+    },
+    {
+      "name": "io.github.abc.xyz",
+      "kind": "domain",
+      "owner": "io.github",
+      "project": "abc",
+      "package": "xyz",
+      "npm": "@io.github/abc.xyz",
+      "folder": "io.github/abc/xyz",
+      "unquoted": true
+    },
+    {
+      "name": "com.gitlab-foo.abc.xyz",
+      "kind": "domain",
+      "owner": "com.gitlab-foo",
+      "project": "abc",
+      "package": "xyz",
+      "npm": "@com.gitlab-foo/abc.xyz",
+      "folder": "com.gitlab-foo/abc/xyz",
+      "unquoted": false
+    },
+    {
+      "name": "@foo.abc.xyz",
+      "kind": "github",
+      "owner": "@foo",
+      "project": "abc",
+      "package": "xyz",
+      "npm": "@foo/abc.xyz",
+      "folder": "foo/abc/xyz",
+      "unquoted": true
+    },
+    {
+      "name": "@acme.net.http-cli",
+      "kind": "github",
+      "owner": "@acme",
+      "project": "net",
+      "package": "http-cli",
+      "npm": "@acme/net.http-cli",
+      "folder": "acme/net/http-cli",
+      "unquoted": false
+    },
+    {
+      "name": "@foo.abc.xyz_2",
+      "kind": "github",
+      "owner": "@foo",
+      "project": "abc",
+      "package": "xyz_2",
+      "npm": "@foo/abc.xyz_2",
+      "folder": "foo/abc/xyz_2",
+      "unquoted": true
+    },
+    {
+      "name": "@com.github.dev.abc.xyz",
+      "kind": "code-host",
+      "owner": "@com.github.dev",
+      "project": "abc",
+      "package": "xyz",
+      "npm": "@com.github.dev/abc.xyz",
+      "folder": "@com.github.dev/abc/xyz",
+      "unquoted": true
+    },
+    {
+      "name": "@com.gitlab.foo.abc.xyz",
+      "kind": "code-host",
+      "owner": "@com.gitlab.foo",
+      "project": "abc",
+      "package": "xyz",
+      "npm": "@com.gitlab.foo/abc.xyz",
+      "folder": "@com.gitlab.foo/abc/xyz",
+      "unquoted": true
+    },
+    {
+      "name": "@org.bitbucket.foo_bar.abc.xyz",
+      "kind": "code-host",
+      "owner": "@org.bitbucket.foo_bar",
+      "project": "abc",
+      "package": "xyz",
+      "npm": "@org.bitbucket.foo_bar/abc.xyz",
+      "folder": "@org.bitbucket.foo_bar/abc/xyz",
+      "unquoted": true
+    },
+    {
+      "name": "org.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaa.abc.xyz",
+      "kind": "domain",
+      "owner": "org.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaa",
+      "project": "abc",
+      "package": "xyz",
+      "npm": "@org.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaa/abc.xyz",
+      "folder": "org.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaa/abc/xyz",
+      "unquoted": true
+    }
+  ],
+  "invalid": [
+    {"name": "@org.foo.abc.xyz", "reason": "drop-at"},
+    {"name": "@uk.co.foo.abc.xyz", "reason": "drop-at"},
+    {"name": "com.gitlab.foo.abc.xyz", "reason": "add-at"},
+    {"name": "org.bitbucket.foo.abc.xyz", "reason": "add-at"},
+    {"name": "com.github.dev.abc.xyz", "reason": "add-at"},
+    {"name": "com.gitlab.abc.xyz", "reason": "code-host"},
+    {"name": "@com.gitlab.abc.xyz", "reason": "code-host"},
+    {"name": "@com.gitlab.foo.bar.abc.xyz", "reason": "code-host"},
+    {"name": "com.gitlab.foo.bar.abc.xyz", "reason": "code-host"},
+    {"name": "org.codeberg.foo.abc.xyz", "reason": "code-host"},
+    {"name": "@org.codeberg.foo.abc.xyz", "reason": "code-host"},
+    {"name": "co.huggingface.abc.xyz", "reason": "code-host"},
+    {"name": "org.foo.abc", "reason": "parts"},
+    {"name": "foo", "reason": "parts"},
+    {"name": "@foo.abc", "reason": "parts"},
+    {"name": "@foo", "reason": "parts"},
+    {"name": "", "reason": "parts"},
+    {"name": "@", "reason": "parts"},
+    {"name": "org.foo_bar.abc.xyz", "reason": "part"},
+    {"name": "org.-foo.abc.xyz", "reason": "part"},
+    {"name": "org.foo-.abc.xyz", "reason": "part"},
+    {"name": "123.foo.abc.xyz", "reason": "part"},
+    {"name": "org.Foo.abc.xyz", "reason": "part"},
+    {"name": "@Foo.abc.xyz", "reason": "part"},
+    {"name": "@foo._abc.xyz", "reason": "part"},
+    {"name": "org..foo.abc.xyz", "reason": "part"},
+    {"name": ".org.foo.abc.xyz", "reason": "part"},
+    {"name": "org.foo.abc.xyz.", "reason": "part"},
+    {"name": "org.foo.abc.xy z", "reason": "part"},
+    {"name": "org.foo.abc.xyz/net", "reason": "part"},
+    {"name": "@@foo.abc.xyz", "reason": "part"},
+    {"name": "org.foo.\u0430bc.xyz", "reason": "part"},
+    {"name": "org.foo.abc.xyz\n", "reason": "part"},
+    {"name": "org.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.abc.xyz", "reason": "part"},
+    {"name": "@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.abc.xyz", "reason": "part"},
+    {"name": "org.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.abc.xyzxyzxyzxyzxyz", "reason": "length"}
+  ]
+}

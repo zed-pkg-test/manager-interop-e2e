@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "YankResponse",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "org": {
+      "type": "string"
+    },
+    "project": {
+      "description": "Middle level of `@org.project.name`; absent for a two-level package.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "version": {
+      "type": "string"
+    },
+    "yanked": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "org",
+    "name",
+    "version",
+    "yanked"
+  ]
+}

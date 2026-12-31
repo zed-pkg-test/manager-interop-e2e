@@ -1,0 +1,258 @@
+name: Immutable Zed package release
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/zed-package-release.yml
+      - .zpkg.toml
+  workflow_dispatch:
+    inputs:
+      release_ref:
+        description: Exact immutable tag to publish or verify
+        required: true
+        default: v0.1.0
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zed-package-release-${{ github.event_name }}-${{ github.ref }}-${{ inputs.release_ref || 'automatic' }}
+  cancel-in-progress: false
+
+env:
+  # Pin a commit that contains zed-cli#379. Released v0.3.0 synthesized the
+  # sha256 of a raw GitHub source archive as package metadata and then refused
+  # that same archive after the digest became populated. The fixed resolver
+  # deterministically repacks tag archives through the same packer as publish.
+  ZED_CLI_COMMIT: eb5656e974105677982f533c6ae24f2c99abdf2e
+  ZED_V010_SHA256: 6df0c8ca7df5539276270dc8f50e79229ab797ca0c769ec1b8b935ebe44bdb47
+  ZED_PKG_INTERACTIVE: 'false'
+
+jobs:
+  verify-release-input:
+    name: verify immutable release input
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      release_ref: ${{ steps.release.outputs.release_ref }}
+      version: ${{ steps.digest.outputs.version }}
+      sha256: ${{ steps.digest.outputs.sha256 }}
+      source_commit: ${{ steps.digest.outputs.source_commit }}
+    steps:
+      - name: Resolve immutable release ref
+        id: release
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          DISPATCH_REF: ${{ inputs.release_ref }}
+        run: |
+          set -euo pipefail
+          case "$EVENT_NAME" in
+            workflow_dispatch)
+              release_ref="$DISPATCH_REF"
+              ;;
+            push)
+              if [ "$REF_TYPE" = tag ]; then
+                release_ref="$REF_NAME"
+              else
+                # One-time/retry-safe backfill when this workflow first lands on main.
+                release_ref=v0.1.0
+              fi
+              ;;
+            pull_request)
+              # PR certification proves the historical backfill remains reproducible
+              # without granting write credentials to untrusted code.
+              release_ref=v0.1.0
+              ;;
+            *)
+              echo "unsupported event: $EVENT_NAME" >&2
+              exit 2
+              ;;
+          esac
+          case "$release_ref" in
+            v[0-9]*) ;;
+            *) echo "release_ref must be an immutable v* tag, got: $release_ref" >&2; exit 2 ;;
+          esac
+          echo "release_ref=$release_ref" >> "$GITHUB_OUTPUT"
+
+      - name: Check out exact package tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ steps.release.outputs.release_ref }}
+          path: package
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out exact fixed Zed CLI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: zed-pkg/zed-cli
+          ref: ${{ env.ZED_CLI_COMMIT }}
+          path: zed-cli
+          persist-credentials: false
+
+      - name: Build pinned fixed Zed CLI toolchain
+        working-directory: zed-cli
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$ZED_CLI_COMMIT"
+          cargo build --locked --bin zed
+          mkdir -p "$RUNNER_TEMP/zed-bin"
+          install -m 0755 target/debug/zed "$RUNNER_TEMP/zed-bin/zed"
+          echo "$RUNNER_TEMP/zed-bin" >> "$GITHUB_PATH"
+
+      - name: Prove tag provenance and canonical packed digest
+        id: digest
+        working-directory: package
+        shell: bash
+        env:
+          RELEASE_REF: ${{ steps.release.outputs.release_ref }}
+        run: |
+          set -euo pipefail
+          source_commit=$(git rev-parse HEAD)
+          git tag --points-at HEAD | grep -Fx "$RELEASE_REF" >/dev/null
+          version="${RELEASE_REF#v}"
+
+          zed --version
+          output="$(zed publish --dry-run 2>&1)"
+          printf '%s\n' "$output"
+          canonical_line="$(printf '%s\n' "$output" | grep -F "dry run: would publish zed-pkg/zed-interfaces@${version} " | head -n1)"
+          test -n "$canonical_line"
+          sha256="$(printf '%s\n' "$canonical_line" | sed -n 's/.*sha256 \([0-9a-f]\{64\}\)).*/\1/p')"
+          case "$sha256" in
+            [0-9a-f][0-9a-f]*) ;;
+            *) echo "could not extract canonical packed sha256" >&2; exit 1 ;;
+          esac
+          test "${#sha256}" -eq 64
+
+          if [ "$RELEASE_REF" = v0.1.0 ]; then
+            test "$source_commit" = 5394b2e7b070354ee79a4c6ac79c26d6264970cd
+            if [ "$sha256" != "$ZED_V010_SHA256" ]; then
+              echo "immutable v0.1.0 digest drift: expected $ZED_V010_SHA256, packed $sha256" >&2
+              exit 1
+            fi
+          fi
+
+          {
+            echo "version=$version"
+            echo "sha256=$sha256"
+            echo "source_commit=$source_commit"
+          } >> "$GITHUB_OUTPUT"
+
+  publish-release:
+    name: publish immutable release and prove fallback
+    needs: verify-release-input
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+      ZED_PKG_GITHUB_TOKEN: ${{ github.token }}
+      ZED_PKG_TOKEN: ${{ secrets.ZED_PKG_TOKEN }}
+      RELEASE_REF: ${{ needs.verify-release-input.outputs.release_ref }}
+      VERSION: ${{ needs.verify-release-input.outputs.version }}
+      EXPECTED_SHA256: ${{ needs.verify-release-input.outputs.sha256 }}
+      SOURCE_COMMIT: ${{ needs.verify-release-input.outputs.source_commit }}
+    steps:
+      - name: Check out exact package tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.verify-release-input.outputs.release_ref }}
+          path: package
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out exact fixed Zed CLI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: zed-pkg/zed-cli
+          ref: ${{ env.ZED_CLI_COMMIT }}
+          path: zed-cli
+          persist-credentials: false
+
+      - name: Build pinned fixed Zed CLI toolchain
+        working-directory: zed-cli
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$ZED_CLI_COMMIT"
+          cargo build --locked --bin zed
+          mkdir -p "$RUNNER_TEMP/zed-bin"
+          install -m 0755 target/debug/zed "$RUNNER_TEMP/zed-bin/zed"
+          echo "$RUNNER_TEMP/zed-bin" >> "$GITHUB_PATH"
+
+      - name: Re-prove exact bytes immediately before publication
+        working-directory: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          output="$(zed publish --dry-run 2>&1)"
+          printf '%s\n' "$output"
+          printf '%s\n' "$output" | grep -F "dry run: would publish zed-pkg/zed-interfaces@${VERSION} " | grep -F "sha256 ${EXPECTED_SHA256})" >/dev/null
+
+      - name: Publish registry artifact with GitHub Release and GHCR fallbacks
+        working-directory: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          zed publish
+
+      - name: Verify canonical GitHub Release bytes and sidecar
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset="zpkg-zed-pkg-zed-interfaces-${VERSION}.tar.gz"
+          sidecar="zpkg-zed-pkg-zed-interfaces-${VERSION}.json"
+          mkdir -p "$RUNNER_TEMP/release-verify"
+          gh release download "$RELEASE_REF" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "$asset" \
+            --pattern "$sidecar" \
+            --dir "$RUNNER_TEMP/release-verify"
+
+          actual_sha="$(sha256sum "$RUNNER_TEMP/release-verify/$asset" | awk '{print $1}')"
+          test "$actual_sha" = "$EXPECTED_SHA256"
+          test "$(jq -r '.sha256' "$RUNNER_TEMP/release-verify/$sidecar")" = "$EXPECTED_SHA256"
+          test "$(jq -r '.vcs_tag' "$RUNNER_TEMP/release-verify/$sidecar")" = "$RELEASE_REF"
+          test "$(jq -r '.vcs_commit' "$RUNNER_TEMP/release-verify/$sidecar")" = "$SOURCE_COMMIT"
+          test "$(jq -r '.size' "$RUNNER_TEMP/release-verify/$sidecar")" -gt 0
+
+      - name: Outside-in resolver canary with registry unavailable
+        shell: bash
+        env:
+          ZED_PKG_REGISTRY: http://127.0.0.1:9
+          ZED_PKG_SOURCE_FALLBACK_ALLOW_LOOPBACK: 'true'
+          ZED_PKG_SOURCE_FALLBACK: 'true'
+          ZED_PKG_TOKEN: ''
+        run: |
+          set -euo pipefail
+          canary="$RUNNER_TEMP/zed-release-canary"
+          mkdir -p "$canary"
+          cat > "$canary/.zpkg.toml" <<EOF
+          [package]
+          org = "zed-release-canary"
+          name = "consumer"
+          version = "0.0.0"
+          license = "MIT"
+
+          [package.repository]
+          vcs = "git"
+          url = "https://github.com/zed-pkg/zed-interfaces"
+
+          [dependencies]
+          "zed-pkg/zed-interfaces" = "=${VERSION}"
+          EOF
+          cd "$canary"
+          zed install
+          test -s .zpkg.lock
+          grep -F "$EXPECTED_SHA256" .zpkg.lock >/dev/null
+          echo "outside-in fallback lock generated from immutable release bytes"
