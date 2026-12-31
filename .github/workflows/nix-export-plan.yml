@@ -1,0 +1,145 @@
+name: nix-export-plan
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nix-export-plan-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Frozen export plan on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - name: Check out exact export-plan candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Verify exact export-plan candidate
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+
+      - name: Resolve repository-declared Rust toolchain
+        id: rust-toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import re
+          import tomllib
+
+          with open('rust-toolchain.toml', 'rb') as source:
+              channel = tomllib.load(source)['toolchain']['channel']
+          if not isinstance(channel, str) or re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', channel) is None:
+              raise SystemExit(f'Rust toolchain must be an immutable version, got {channel!r}')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write(f'channel={channel}\n')
+          PY
+
+      - name: Install repository-declared Rust toolchain
+        uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30
+        with:
+          toolchain: ${{ steps.rust-toolchain.outputs.channel }}
+          components: rustfmt,clippy
+
+      - name: Verify admitted package graph authorities
+        shell: bash
+        run: bash scripts/validate-zed-package-graph.sh
+
+      - name: Check formatting and warnings
+        run: |
+          cargo fmt --all --check
+          cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Run planner unit tests
+        run: |
+          cargo test --locked nix_export_plan::tests:: -- --test-threads=1
+
+      - name: Run black-box planner conformance
+        run: cargo test --locked --test nix_export_plan -- --test-threads=1
+
+      - name: Verify generated completion coverage
+        run: |
+          cargo test --locked completion::tests:: -- --test-threads=1
+
+      - name: Verify modular help and credential-free JSON
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --locked --bin zed
+          zed="$GITHUB_WORKSPACE/target/debug/zed"
+          help="$($zed interop nix plan export --help)"
+          grep -F -- '--frozen' <<<"$help"
+          grep -F -- '--json' <<<"$help"
+          grep -F -- '--target' <<<"$help"
+
+          project="$RUNNER_TEMP/nix-plan-smoke"
+          mkdir -p "$project/data"
+          cat > "$project/.zpkg.toml" <<'TOML'
+          [package]
+          org = "ci"
+          name = "data"
+          version = "1.0.0"
+
+          [package.repository]
+          url = "https://github.com/zed-pkg/zed-cli"
+
+          [publish.nix]
+          systems = ["x86_64-linux", "aarch64-linux"]
+          outputs = ["out"]
+          TOML
+          printf 'version = 1\n' > "$project/.zpkg.lock"
+          printf 'payload\n' > "$project/data/value.txt"
+
+          output="$(
+            cd "$project"
+            ZED_PKG_TOKEN='must-not-appear' \
+            ZED_PKG_HOME="$RUNNER_TEMP/must-not-exist" \
+            "$zed" interop nix plan export --frozen --json
+          )"
+          python3 - "$output" "$project" "$RUNNER_TEMP" <<'PY'
+          import json
+          import sys
+
+          raw, project, runner_temp = sys.argv[1:]
+          plan = json.loads(raw)
+          assert plan["schema"] == "zed.nix-export-plan/v1"
+          assert plan["intent"]["systems"] == ["aarch64-linux", "x86_64-linux"]
+          assert "must-not-appear" not in raw
+          assert project not in raw
+          assert runner_temp not in raw
+          PY
+          test ! -e "$RUNNER_TEMP/must-not-exist"
+
+      - name: Prove the workflow is read-only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          workflow = Path('.github/workflows/nix-export-plan.yml').read_text()
+          assert 'contents: read' in workflow
+          assert 'persist-credentials: false' in workflow
+          # Split the sentinels so this self-audit does not match its own source.
+          for forbidden in (
+              'contents:' + ' write',
+              'git' + ' push',
+              'pull_request' + '_target:',
+          ):
+              assert forbidden not in workflow, forbidden
+          PY
