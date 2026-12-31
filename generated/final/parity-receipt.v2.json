@@ -1,0 +1,108 @@
+{
+  "agreement": true,
+  "contractVersion": "ores.validation.v2",
+  "finalAggregateDigest": "3eac2cf47b67fd88ccbec6e35073b9ddb89576a35e11c9273c8fba11ac9d5776",
+  "finalTargetDigests": {
+    "gleam/isomorphic/src/zed_validation_interfaces_isomorphic.gleam": "028a23aef2ebd659b3319d30c35d5918edee9a18cd661426d8bf8934ecc860c5",
+    "gleam/server/src/zed_validation_interfaces_server.gleam": "8becc6febfb7f3f3e78d6db1cad8ff81b8acde40ee32f48414bf27281c53ffc6",
+    "golang/isomorphic/types.go": "7c9cc69ed69d0a1f697ab5628b82d66b8c0c8b2f6a27a3020d0b2014f0d86772",
+    "golang/server/types.go": "f31ac8664d15cd599df67adbd545ff50cab2c2e466d14038546c4296a1c8b4a3",
+    "rust/isomorphic/src/lib.rs": "d939437f3c642af4633d438d716188a226b211c0474fdf8ba78c976882ecdc41",
+    "rust/server/src/lib.rs": "21964baa32abce4d0e439221d81dcfc8a3ba79a6a168e1492ba8cb48f96bead5",
+    "typescript/isomorphic/types.ts": "f0f9ac6f8dd24b25345fbccfa0e7e40b64688128fe6b213d98c2b24f863fbc2c",
+    "typescript/runtime/browser/index.ts": "a028f5d8a3dd98dc3d1078c43f6c798935ee5b0f7296f7f7a017341097a2db53",
+    "typescript/runtime/bun/index.ts": "3199fcc251296bcb800fe9b8f191b64816f496bd03986b7e86850c23a91a196f",
+    "typescript/runtime/deno/index.ts": "550d44ca3f7c2570a1b30b904f6340bdf9b900c21042feab0bc2c38dc1ef10d8",
+    "typescript/runtime/edge/index.ts": "886bd463bd3b3a655dc3d3dc2a1f102be8b68d58b083df1939310d2bc1763eef",
+    "typescript/runtime/node/index.ts": "8dc00d485c41a6b5c346f21f5a3974b277918b994660090a65fa51afa26fda4a",
+    "typescript/server/types.ts": "1827e931285e308d00b28fca0b4c55fd3339b2d234d53ee8c09c3b258fbf2f22"
+  },
+  "generatedOnlyAfterAgreement": true,
+  "receiptVersion": "ores.validation.parity-receipt.v2",
+  "repository": "zed-pkg/zed-interfaces",
+  "routeAuthority": "https://github.com/ORESoftware/api-docs",
+  "routeBindings": {
+    "count": 0,
+    "operationIds": [],
+    "path": "validation/route-bindings.v1.json",
+    "semanticDigest": "9360cbcfd236e304f3b9437df8449345971942156d24c335b677081b648c4710"
+  },
+  "runtimeExports": {
+    "browser": [
+      "isomorphic",
+      "client"
+    ],
+    "bun": [
+      "isomorphic",
+      "client",
+      "edge",
+      "server"
+    ],
+    "deno": [
+      "isomorphic",
+      "client",
+      "edge",
+      "server"
+    ],
+    "edge": [
+      "isomorphic",
+      "client",
+      "edge"
+    ],
+    "node": [
+      "isomorphic",
+      "client",
+      "server"
+    ]
+  },
+  "scopes": {
+    "isomorphic": {
+      "agreement": true,
+      "authorities": {
+        "jsonSchema": {
+          "path": "validation/public-contracts.v1.json",
+          "semanticDigest": "4225441d8b1c8c8223d8052d8a4d316e564ac0f0fb714aa0e339857e4295c073"
+        },
+        "typespec": {
+          "path": "validation/typespec/validation.tsp",
+          "semanticDigest": "4225441d8b1c8c8223d8052d8a4d316e564ac0f0fb714aa0e339857e4295c073"
+        }
+      },
+      "models": [
+        "PageQuery",
+        "ProblemDetails",
+        "RequestMeta"
+      ],
+      "targetDigests": {
+        "gleam/isomorphic/src/zed_validation_interfaces_isomorphic.gleam": "028a23aef2ebd659b3319d30c35d5918edee9a18cd661426d8bf8934ecc860c5",
+        "golang/isomorphic/types.go": "7c9cc69ed69d0a1f697ab5628b82d66b8c0c8b2f6a27a3020d0b2014f0d86772",
+        "rust/isomorphic/src/lib.rs": "d939437f3c642af4633d438d716188a226b211c0474fdf8ba78c976882ecdc41",
+        "typescript/isomorphic/types.ts": "f0f9ac6f8dd24b25345fbccfa0e7e40b64688128fe6b213d98c2b24f863fbc2c"
+      }
+    },
+    "server": {
+      "agreement": true,
+      "authorities": {
+        "jsonSchema": {
+          "path": "validation/authorities/server/contracts.json",
+          "semanticDigest": "92773e0b62d08627de80ffe49e56e1a2c7b6b1e373e2c1423d48be604a79e3bf"
+        },
+        "typespec": {
+          "path": "validation/authorities/server/contracts.tsp",
+          "semanticDigest": "92773e0b62d08627de80ffe49e56e1a2c7b6b1e373e2c1423d48be604a79e3bf"
+        }
+      },
+      "models": [
+        "RegistryLeaseRow",
+        "RegistryPackageRow",
+        "RegistryVersionRow"
+      ],
+      "targetDigests": {
+        "gleam/server/src/zed_validation_interfaces_server.gleam": "8becc6febfb7f3f3e78d6db1cad8ff81b8acde40ee32f48414bf27281c53ffc6",
+        "golang/server/types.go": "f31ac8664d15cd599df67adbd545ff50cab2c2e466d14038546c4296a1c8b4a3",
+        "rust/server/src/lib.rs": "21964baa32abce4d0e439221d81dcfc8a3ba79a6a168e1492ba8cb48f96bead5",
+        "typescript/server/types.ts": "1827e931285e308d00b28fca0b4c55fd3339b2d234d53ee8c09c3b258fbf2f22"
+      }
+    }
+  }
+}
